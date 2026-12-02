@@ -3,7 +3,7 @@
 ## Notes: Fingers of Frost charge wings with optional expiry blinking. Code generated exclusively by AI. WoW Forever only.
 ## Notes-deDE: Fluegel fuer Eisige-Finger-Aufladungen mit optionalem Blinken. Code ausschliesslich KI-generiert.
 ## Author: 1nd1v1d
-## Version: 0.3.1
+## Version: 0.4.0
 ## X-License: MIT
 ## X-Website: https://github.com/1nd1v1d/Forever_Frost_Alert
 ## Dependencies: Blizzard_AuraContainer, Blizzard_UIPanelTemplates

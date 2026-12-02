@@ -2,6 +2,12 @@
 
 All project-specific source code was generated exclusively by AI, following the maintainer's instructions.
 
+## 0.4.0 - 2026-12-02
+
+- Adds a charge-spacing slider (0-600, default 145) and `/fiv gap 0-600`, so each wing can sit on either side of the cooldown manager.
+- Adds an optional drain mode: the frost icon empties step by step over the last five seconds instead of blinking. Toggle it with the menu checkbox or `/fiv drain on|off`; it replaces blinking while enabled.
+- Existing settings are preserved; spacing keeps its previous value and drain is off by default.
+
 ## 0.3.1 - 2026-11-13
 
 - Adds explicit AI-code provenance to public descriptions, release notes and the English/German addon-list descriptions.

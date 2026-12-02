@@ -7,24 +7,30 @@ end
 -- Blizzard's built-in Frozen Fingers art; no external textures or libraries.
 local FROST_TEXTURE = 449489
 local SLOTS = { [-1] = "FingersOfFrostLeft", [1] = "FingersOfFrostRight" }
-local DEFAULTS = { scale = 1, alpha = 0.9, x = 0, y = 0, blink = true }
+local DEFAULTS = { scale = 1, alpha = 0.9, x = 0, y = 0, blink = true, drain = false, gap = 145 }
 -- The proc aura, not the talent or the separate Icy Veins haste cooldown.
 local DEFAULT_SPELLS = { [400670] = true }
-local VERSION = "0.3.1"
+-- Native wings are restricted after setup, so spacing is an inline-art offset around this anchor.
+local BASE_GAP = 145
+local VERSION = "0.4.0"
 local L = GetLocale() == "deDE" and {
     preview = "5 Sekunden Vorschau: zwei Aufladungen, dann eine; mit deinen Anzeige-Einstellungen.",
     spellHelp = "Bei abweichender Buff-ID: /fiv spell ID; Standard wiederherstellen: /fiv spell auto",
     status = "Version %s; Eisige Finger; Skalierung %.2f; Deckkraft %.2f; Position %.0f / %.0f; Blinken %s; Buff-ID %s.",
     combat = "Vorschau und Einstellungen sind ausserhalb des Kampfes verfuegbar.",
     position = "Position: /fiv pos X Y (z.B. /fiv pos 0 -50)",
+    gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID oder /fiv spell auto",
     saved = "Gespeichert. Mit /fiv test ansehen.",
     failed = "Die Forever-Auraanzeige konnte nicht gestartet werden: ",
     blink = "Blinken in den letzten 5 Sekunden",
+    drain = "Symbol leert sich in den letzten 5 Sekunden",
+    drainHelp = "/fiv drain on oder /fiv drain off",
     transparency = "Transparenz: %d%%",
     scale = "Groesse: %d%%",
     x = "Horizontal: %d",
     y = "Vertikal: %d",
+    gap = "Abstand der Aufladungen: %d",
     previewButton = "Vorschau",
     resetButton = "Zuruecksetzen",
     close = "Schliessen",
@@ -38,14 +44,18 @@ local L = GetLocale() == "deDE" and {
     status = "Version %s; Fingers of Frost; Scale %.2f; Opacity %.2f; Position %.0f / %.0f; Blinking %s; Buff ID %s.",
     combat = "Preview and settings are available outside combat.",
     position = "Position: /fiv pos X Y (e.g. /fiv pos 0 -50)",
+    gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID or /fiv spell auto",
     saved = "Saved. Use /fiv test to preview.",
     failed = "Could not start the Forever aura display: ",
     blink = "Blink during the last 5 seconds",
+    drain = "Icon drains during the last 5 seconds",
+    drainHelp = "/fiv drain on or /fiv drain off",
     transparency = "Transparency: %d%%",
     scale = "Size: %d%%",
     x = "Horizontal: %d",
     y = "Vertical: %d",
+    gap = "Charge spacing: %d",
     previewButton = "Preview",
     resetButton = "Reset",
     close = "Close",
@@ -84,8 +94,29 @@ local function UpdateSpellFilters()
     end
 end
 
-local function BlinkFormatter(art)
+-- Inline artwork of one wing; fraction < 1 crops the top, keeping the bottom edge in place.
+local function WingArt(side, fraction)
+    local left, right = 0, 128
+    if side == 1 then
+        left, right = 128, 0
+    end
+    local height = math.max(1, math.floor(256 * fraction + 0.5))
+    return string.format("|T%d:%d:128:%d:%d:128:256:%d:%d:%d:256|t",
+        FROST_TEXTURE, height, side * (settings.gap - BASE_GAP), -(256 - height) / 2, left, right, 256 - height)
+end
+
+local function BlinkFormatter(side)
+    local art = WingArt(side, 1)
     local formatter = C_StringUtil.CreateNumericRuleFormatter()
+    if settings.drain then
+        -- Same preconfigured-rule approach: 20 crop steps over the last 5 seconds.
+        local steps = 20
+        for step = 0, steps - 1 do
+            formatter:AddBreakpoint({ threshold = 5 * step / steps, format = WingArt(side, (step + 1) / steps) })
+        end
+        formatter:AddBreakpoint({ threshold = 5, format = art })
+        return formatter
+    end
     if not settings.blink then
         formatter:AddBreakpoint({ threshold = 0, format = art })
         return formatter
@@ -108,23 +139,18 @@ end
 local function CreateWing(parent, side)
     -- Inline artwork lets a native duration text binding render or clear the
     -- wing using the formatter, without comparing hidden aura data in Lua.
-    local left, right = 0, 128
-    if side == 1 then
-        left, right = 128, 0
-    end
-    local art = string.format("|T%d:256:128:0:0:128:256:%d:%d:0:256|t", FROST_TEXTURE, left, right)
     local wing = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     wing:SetSize(512, 300)
-    wing:SetPoint("CENTER", parent, "CENTER", side * 145, 0)
+    wing:SetPoint("CENTER", parent, "CENTER", side * BASE_GAP, 0)
     wing:SetWordWrap(false)
     wing:SetJustifyH("CENTER")
     wing:SetJustifyV("MIDDLE")
     local binding = C_DurationUtil.CreateDurationTextBinding()
-    binding:SetFormatter(BlinkFormatter(art))
+    binding:SetFormatter(BlinkFormatter(side))
     binding:SetExpiredText("")
     binding:SetZeroDurationText("")
     binding:SetUpdateInterval(0.02)
-    return wing, binding, art
+    return wing, binding
 end
 
 local function ApplySettings()
@@ -132,19 +158,19 @@ local function ApplySettings()
     root:SetPoint("CENTER", UIParent, "CENTER", settings.x, settings.y)
     root:SetScale(settings.scale)
     root:SetAlpha(settings.alpha)
-    if container and appliedBlink ~= settings.blink then
+    if container and appliedBlink ~= tostring(settings.blink) .. tostring(settings.drain) .. settings.gap then
         -- Native binding configuration may be changed outside combat. Rebind
         -- explicitly: do not rely on copied formatters sharing mutable state.
         for _, record in ipairs(nativeWings) do
-            record.binding:SetFormatter(BlinkFormatter(record.art))
+            record.binding:SetFormatter(BlinkFormatter(record.side))
             record.button:SetDurationText(record.wing, { binding = record.binding })
         end
         if preview then
             for side, binding in pairs(preview.bindings) do
-                binding:SetFormatter(BlinkFormatter(preview.art[side]))
+                binding:SetFormatter(BlinkFormatter(side))
             end
         end
-        appliedBlink = settings.blink
+        appliedBlink = tostring(settings.blink) .. tostring(settings.drain) .. settings.gap
     end
 end
 
@@ -166,15 +192,14 @@ local function ShowPreview()
         preview = CreateFrame("Frame", nil, root)
         preview:SetAllPoints(root)
         preview:EnableMouse(false)
-        preview.wings, preview.bindings, preview.art = {}, {}, {}
+        preview.wings, preview.bindings = {}, {}
         for _, side in ipairs({ -1, 1 }) do
             local holder = CreateFrame("Frame", nil, preview)
             holder:SetAllPoints(preview)
             holder:EnableMouse(false)
-            local wing, binding, art = CreateWing(holder, side)
+            local wing, binding = CreateWing(holder, side)
             binding:SetFontString(wing)
             preview.wings[side], preview.bindings[side] = holder, binding
-            preview.art[side] = art
         end
     end
     -- A separate, ordinary frame: never fake a buff on the native AuraButton.
@@ -206,7 +231,7 @@ local function OpenOptions()
     if not options then
         local panel = CreateFrame("Frame", "ForeverFrostAlertOptions", UIParent, "BasicFrameTemplateWithInset")
         options = panel
-        panel:SetSize(440, 420)
+        panel:SetSize(440, 500)
         panel:SetPoint("CENTER", UIParent, "CENTER")
         panel:SetFrameStrata("DIALOG")
         panel:SetClampedToScreen(true)
@@ -238,6 +263,15 @@ local function OpenOptions()
             Change("blink", self:GetChecked() == true)
         end)
 
+        panel.drain = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+        panel.drain:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -62)
+        local drainCaption = panel.drain:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        drainCaption:SetPoint("LEFT", panel.drain, "RIGHT", 4, 0)
+        drainCaption:SetText(L.drain)
+        panel.drain:SetScript("OnClick", function(self)
+            Change("drain", self:GetChecked() == true)
+        end)
+
         local function Slider(key, label, minimum, maximum, step, y, fromSetting, toSetting)
             local slider = CreateFrame("Slider", nil, panel)
             slider:SetSize(360, 18)
@@ -265,16 +299,18 @@ local function OpenOptions()
         end
         local function Identity(value) return value end
         panel.controls = {
-            Slider("alpha", L.transparency, 0, 100, 1, -105,
+            Slider("alpha", L.transparency, 0, 100, 1, -125,
                 function() return (1 - settings.alpha) * 100 end, function(value) return 1 - value / 100 end),
-            Slider("scale", L.scale, 50, 200, 5, -165,
+            Slider("scale", L.scale, 50, 200, 5, -185,
                 function() return settings.scale * 100 end, function(value) return value / 100 end),
-            Slider("x", L.x, -1500, 1500, 5, -225, function() return settings.x end, Identity),
-            Slider("y", L.y, -1000, 1000, 5, -285, function() return settings.y end, Identity),
+            Slider("x", L.x, -1500, 1500, 5, -245, function() return settings.x end, Identity),
+            Slider("y", L.y, -1000, 1000, 5, -305, function() return settings.y end, Identity),
+            Slider("gap", L.gap, 0, 600, 5, -365, function() return settings.gap end, Identity),
         }
         panel.Refresh = function()
             panel.syncing = true
             panel.blink:SetChecked(settings.blink)
+            panel.drain:SetChecked(settings.drain)
             for _, control in ipairs(panel.controls) do
                 local value = math.floor(control.value() + 0.5)
                 control.slider:SetValue(value)
@@ -315,7 +351,7 @@ local function OpenOptions()
 end
 
 local function Help()
-    Say("/fiv options | test | blink on/off | scale 0.5-2 | alpha 0-1 | pos X Y | reset | status")
+    Say("/fiv options | test | blink on/off | drain on/off | scale 0.5-2 | alpha 0-1 | pos X Y | gap 0-600 | reset | status")
     Say(L.spellHelp)
 end
 
@@ -356,6 +392,13 @@ local function Command(message)
             return
         end
         settings.blink = arguments == "on"
+    elseif command == "drain" then
+        arguments = arguments:lower()
+        if arguments ~= "on" and arguments ~= "off" then
+            Say(L.drainHelp)
+            return
+        end
+        settings.drain = arguments == "on"
     elseif command == "scale" or command == "alpha" then
         local minimum, maximum = 0.5, 2
         if command == "alpha" then
@@ -376,6 +419,13 @@ local function Command(message)
             return
         end
         settings.x, settings.y = x, y
+    elseif command == "gap" then
+        local value = Number(arguments, nil, 0, 600)
+        if not value then
+            Say(L.gapHelp)
+            return
+        end
+        settings.gap = value
     elseif command == "spell" then
         local spellID = tonumber(arguments)
         if arguments:lower() == "auto" then
@@ -414,8 +464,10 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
     settings.scale = Number(settings.scale, DEFAULTS.scale, 0.5, 2)
     settings.alpha = Number(settings.alpha, DEFAULTS.alpha, 0, 1)
     if type(settings.blink) ~= "boolean" then settings.blink = DEFAULTS.blink end
+    if type(settings.drain) ~= "boolean" then settings.drain = DEFAULTS.drain end
     settings.x = Number(settings.x, DEFAULTS.x, -1500, 1500)
     settings.y = Number(settings.y, DEFAULTS.y, -1000, 1000)
+    settings.gap = Number(settings.gap, DEFAULTS.gap, 0, 600)
     local spellID = Number(settings.spellID, nil, 1, 9999999)
     settings.spellID = spellID and math.floor(spellID) or nil
     -- Migrate an explicit override from 0.1.0 to the corrected proc.
@@ -447,13 +499,13 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
                     local charges = CreateFrame("StatusBar", nil, button)
                     charges:SetAllPoints(button)
                     charges:EnableMouse(false)
-                    local wing, binding, art = CreateWing(charges, side)
+                    local wing, binding = CreateWing(charges, side)
                     button:SetApplicationBar(charges, {
                         minApplications = side == -1 and 1 or 2,
                         maxApplications = 2,
                     })
                     button:SetDurationText(wing, { binding = binding })
-                    nativeWings[#nativeWings + 1] = { button = button, wing = wing, binding = binding, art = art }
+                    nativeWings[#nativeWings + 1] = { button = button, wing = wing, binding = binding, side = side }
                 end,
             })
         end
@@ -466,7 +518,7 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
         return
     end
     container = result
-    appliedBlink = settings.blink
+    appliedBlink = tostring(settings.blink) .. tostring(settings.drain) .. settings.gap
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     SLASH_FOREVERICYVEINS1 = "/fiv"
     SlashCmdList.FOREVERICYVEINS = Command

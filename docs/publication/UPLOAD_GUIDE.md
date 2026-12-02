@@ -21,8 +21,8 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 | Source | https://github.com/1nd1v1d/Forever_Frost_Alert |
 | Issues | https://github.com/1nd1v1d/Forever_Frost_Alert/issues |
 | Website | https://github.com/1nd1v1d/Forever_Frost_Alert#readme |
-| Upload | `dist/ForeverFrostAlert-0.3.1-forever.zip` |
-| File display name | Forever Frost Alert 0.3.1 - Forever (Beta) |
+| Upload | `dist/ForeverFrostAlert-0.4.0-forever.zip` |
+| File display name | Forever Frost Alert 0.4.0 - Forever (Beta) |
 | File type | **Beta** |
 | Flavor / supported version | **Forever / 1.60.1** only |
 | Changelog | Paste `docs/publication/RELEASE_NOTES.md` |
