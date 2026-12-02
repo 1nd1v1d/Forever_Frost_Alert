@@ -4,7 +4,7 @@
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model. Blizzard's client code and artwork are separate from this project's generated code.
 
-Forever Frost Alert gives your mage a clear, Retail-style visual cue for **Fingers of Frost** in **World of Warcraft: Forever**. Glowing frost wings show how many charges remain. Open **`/fiv`** to adjust transparency, size and position, and choose whether the wings blink before the buff expires.
+Forever Frost Alert gives your mage a clear, Retail-style visual cue for **Fingers of Frost** in **World of Warcraft: Forever**. Glowing frost wings show how many charges remain. Open **`/fiv`** to adjust transparency, size and position, and choose how the buff's remaining time is shown: blinking before expiry, or the icon draining over the whole duration.
 
 ## Charge display
 
@@ -22,18 +22,20 @@ With blinking enabled, the wings remain steady while more than five seconds rema
 
 The warning follows the buff's actual remaining duration. If a new proc refreshes the buff to more than five seconds, the wings become steady again. Consuming the buff or letting it expire clears the alert.
 
+**Prefer a draining icon?** Check **Icon drains over the whole duration** in `/fiv` (or use `/fiv drain on`). Instead of blinking, each frost icon empties step by step from top to bottom over the buff's full 15 seconds, like a loading bar running out. It replaces blinking while enabled, and the preview shows the effect in five seconds.
+
 **Prefer a steady display?** Open `/fiv` and uncheck **Blink during the last 5 seconds**. The wings will still show your remaining charges, without blinking. The preference is saved per character.
 
 ## Settings menu
 
 Type **`/fiv`** or **`/fiv options`** outside combat to open the movable settings window:
 
-- Enable or disable the expiry blink.
+- Enable or disable the expiry blink, or switch to the draining icon.
 - Set **transparency from 0% to 100%**: 0% is fully visible, 100% is invisible.
-- Adjust size and horizontal/vertical position with sliders.
+- Adjust size, horizontal/vertical position and the **spacing between the two charges** with sliders, for example to place one charge on each side of the built-in cooldown manager.
 - Preview your current settings or restore defaults.
 
-Changes are saved immediately per character. The menu closes when combat starts. Existing layout settings are preserved on update; blinking remains enabled by default until you turn it off.
+Changes are saved immediately per character. The menu closes when combat starts. Existing layout settings are preserved on update; blinking remains enabled by default and draining is off until you turn it on.
 
 ## Automatic language selection
 
@@ -47,7 +49,7 @@ No language setting is needed in the addon. The slash commands remain the same i
 
 ## What it does
 
-- Includes an in-game menu for blinking, transparency, size and position.
+- Includes an in-game menu for blinking or draining, transparency, size, position and charge spacing.
 - Saves your settings per character.
 - Includes a five-second preview that demonstrates two charges, then one, using your current display and blink settings. The preview ends when combat begins.
 - Allows mouse clicks through the display.
@@ -60,7 +62,7 @@ No language setting is needed in the addon. The slash commands remain the same i
 
 This addon tracks the **Fingers of Frost proc and its remaining charges** on your mage. The wings indicate charges, with an optional expiry warning. There is no timer, numeric counter or rotation helper.
 
-**Public beta:** the new settings window and native display changes still need live-client verification. Please report problems with your exact client build and the output of `/fiv status`.
+**Public beta:** the settings window, charge spacing, draining icon and native display changes still need live-client verification. Please report problems with your exact client build and the output of `/fiv status`.
 
 ## Getting started
 
@@ -82,6 +84,8 @@ The folder keeps its original name for compatibility. Do not rename it. Restart 
 | `/fiv help` | Show command help |
 | `/fiv test` | Preview two charges, then one, using your current settings |
 | `/fiv blink off` / `/fiv blink on` | Disable / enable the expiry blink |
+| `/fiv drain on` / `/fiv drain off` | Enable / disable the draining icon (replaces blinking) |
+| `/fiv gap 200` | Change the spacing between the two charges; range 0–600, default 145 |
 | `/fiv scale 1.2` | Change size; range 0.5–2 |
 | `/fiv alpha 0.8` | Change opacity; range 0–1 |
 | `/fiv pos 0 -50` | Move relative to screen center; positive X moves right, positive Y moves up |
