@@ -33,7 +33,7 @@ Built for **WoW Forever 1.60.1**, interface **16001**. Retail, Classic Era, TBC 
 
 ## Installation
 
-1. Download `ForeverFrostAlert-0.4.0-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
+1. Download `ForeverFrostAlert-0.4.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
 2. Extract the **ForeverIcyVeins** folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Check that `AddOns/ForeverIcyVeins/ForeverIcyVeins.toc` exists.
 4. Restart WoW if the new addon folder is not detected. Enable **Forever Frost Alert** in the addon list.

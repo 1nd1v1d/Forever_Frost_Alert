@@ -12,7 +12,9 @@ local DEFAULTS = { scale = 1, alpha = 0.9, x = 0, y = 0, blink = true, drain = f
 local DEFAULT_SPELLS = { [400670] = true }
 -- Native wings are restricted after setup, so spacing is an inline-art offset around this anchor.
 local BASE_GAP = 145
-local VERSION = "0.4.0"
+-- Fingers of Frost lasts 15 s; the preview aura lasts 5 s.
+local DRAIN_SECONDS, PREVIEW_SECONDS = 15, 5
+local VERSION = "0.4.1"
 local L = GetLocale() == "deDE" and {
     preview = "5 Sekunden Vorschau: zwei Aufladungen, dann eine; mit deinen Anzeige-Einstellungen.",
     spellHelp = "Bei abweichender Buff-ID: /fiv spell ID; Standard wiederherstellen: /fiv spell auto",
@@ -24,7 +26,7 @@ local L = GetLocale() == "deDE" and {
     saved = "Gespeichert. Mit /fiv test ansehen.",
     failed = "Die Forever-Auraanzeige konnte nicht gestartet werden: ",
     blink = "Blinken in den letzten 5 Sekunden",
-    drain = "Symbol leert sich in den letzten 5 Sekunden",
+    drain = "Symbol leert sich ueber die gesamte Laufzeit",
     drainHelp = "/fiv drain on oder /fiv drain off",
     transparency = "Transparenz: %d%%",
     scale = "Groesse: %d%%",
@@ -49,7 +51,7 @@ local L = GetLocale() == "deDE" and {
     saved = "Saved. Use /fiv test to preview.",
     failed = "Could not start the Forever aura display: ",
     blink = "Blink during the last 5 seconds",
-    drain = "Icon drains during the last 5 seconds",
+    drain = "Icon drains over the whole duration",
     drainHelp = "/fiv drain on or /fiv drain off",
     transparency = "Transparency: %d%%",
     scale = "Size: %d%%",
@@ -105,16 +107,16 @@ local function WingArt(side, fraction)
         FROST_TEXTURE, height, side * (settings.gap - BASE_GAP), -(256 - height) / 2, left, right, 256 - height)
 end
 
-local function BlinkFormatter(side)
+local function BlinkFormatter(side, drainSeconds)
     local art = WingArt(side, 1)
     local formatter = C_StringUtil.CreateNumericRuleFormatter()
     if settings.drain then
-        -- Same preconfigured-rule approach: 20 crop steps over the last 5 seconds.
-        local steps = 20
+        -- Same preconfigured-rule approach: crop steps spread over the whole duration.
+        local steps = 30
         for step = 0, steps - 1 do
-            formatter:AddBreakpoint({ threshold = 5 * step / steps, format = WingArt(side, (step + 1) / steps) })
+            formatter:AddBreakpoint({ threshold = drainSeconds * step / steps, format = WingArt(side, (step + 1) / steps) })
         end
-        formatter:AddBreakpoint({ threshold = 5, format = art })
+        formatter:AddBreakpoint({ threshold = drainSeconds, format = art })
         return formatter
     end
     if not settings.blink then
@@ -136,7 +138,7 @@ local function BlinkFormatter(side)
     return formatter
 end
 
-local function CreateWing(parent, side)
+local function CreateWing(parent, side, drainSeconds)
     -- Inline artwork lets a native duration text binding render or clear the
     -- wing using the formatter, without comparing hidden aura data in Lua.
     local wing = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -146,7 +148,7 @@ local function CreateWing(parent, side)
     wing:SetJustifyH("CENTER")
     wing:SetJustifyV("MIDDLE")
     local binding = C_DurationUtil.CreateDurationTextBinding()
-    binding:SetFormatter(BlinkFormatter(side))
+    binding:SetFormatter(BlinkFormatter(side, drainSeconds))
     binding:SetExpiredText("")
     binding:SetZeroDurationText("")
     binding:SetUpdateInterval(0.02)
@@ -162,12 +164,12 @@ local function ApplySettings()
         -- Native binding configuration may be changed outside combat. Rebind
         -- explicitly: do not rely on copied formatters sharing mutable state.
         for _, record in ipairs(nativeWings) do
-            record.binding:SetFormatter(BlinkFormatter(record.side))
+            record.binding:SetFormatter(BlinkFormatter(record.side, DRAIN_SECONDS))
             record.button:SetDurationText(record.wing, { binding = record.binding })
         end
         if preview then
             for side, binding in pairs(preview.bindings) do
-                binding:SetFormatter(BlinkFormatter(side))
+                binding:SetFormatter(BlinkFormatter(side, PREVIEW_SECONDS))
             end
         end
         appliedBlink = tostring(settings.blink) .. tostring(settings.drain) .. settings.gap
@@ -197,7 +199,7 @@ local function ShowPreview()
             local holder = CreateFrame("Frame", nil, preview)
             holder:SetAllPoints(preview)
             holder:EnableMouse(false)
-            local wing, binding = CreateWing(holder, side)
+            local wing, binding = CreateWing(holder, side, PREVIEW_SECONDS)
             binding:SetFontString(wing)
             preview.wings[side], preview.bindings[side] = holder, binding
         end
@@ -206,7 +208,7 @@ local function ShowPreview()
     StopPreview()
     container:Hide()
     local duration = C_DurationUtil.CreateDuration()
-    duration:SetTimeFromStart(GetTime(), 5)
+    duration:SetTimeFromStart(GetTime(), PREVIEW_SECONDS)
     for _, side in ipairs({ -1, 1 }) do
         preview.wings[side]:Show()
         preview.bindings[side]:SetDuration(duration)
@@ -499,7 +501,7 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
                     local charges = CreateFrame("StatusBar", nil, button)
                     charges:SetAllPoints(button)
                     charges:EnableMouse(false)
-                    local wing, binding = CreateWing(charges, side)
+                    local wing, binding = CreateWing(charges, side, DRAIN_SECONDS)
                     button:SetApplicationBar(charges, {
                         minApplications = side == -1 and 1 or 2,
                         maxApplications = 2,

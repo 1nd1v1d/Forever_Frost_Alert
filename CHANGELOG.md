@@ -2,6 +2,10 @@
 
 All project-specific source code was generated exclusively by AI, following the maintainer's instructions.
 
+## 0.4.1 - 2026-12-02
+
+- Drain mode now empties the frost icon over the whole 15-second buff duration instead of only the last five seconds. The preview still runs five seconds.
+
 ## 0.4.0 - 2026-12-02
 
 - Adds a charge-spacing slider (0-600, default 145) and `/fiv gap 0-600`, so each wing can sit on either side of the cooldown manager.

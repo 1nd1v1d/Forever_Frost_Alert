@@ -1,8 +1,8 @@
-# Forever Frost Alert 0.4.0 — Beta
+# Forever Frost Alert 0.4.1 — Beta
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model.
 
-This update adds adjustable spacing between the two charge wings (slider or `/fiv gap 0-600`) and an optional drain mode, where the frost icon empties step by step over the last five seconds instead of blinking (menu checkbox or `/fiv drain on|off`). Existing settings are preserved.
+This update makes the optional drain mode empty the frost icon over the whole buff duration (15 seconds) instead of only the last five seconds. Charge spacing (`/fiv gap 0-600`) and drain mode (`/fiv drain on|off`) arrived in 0.4.0. Existing settings are preserved.
 
 A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever.
 
@@ -25,7 +25,7 @@ A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever
 
 **Compatibility:** WoW Forever 1.60.1, interface 16001. Extract the `ForeverIcyVeins` folder into `_forever_/Interface/AddOns/` and enable **Forever Frost Alert**. Updating an existing installation preserves its settings; use `/reload` after updating.
 
-**Download:** `ForeverFrostAlert-0.4.0-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
+**Download:** `ForeverFrostAlert-0.4.1-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
 
 **Beta status:** the menu and native binding changes need live-client verification. Automated Lua/API-contract tests do not replace in-game testing. Charges are shown by the wings, with no numeric counter or timer.
 
