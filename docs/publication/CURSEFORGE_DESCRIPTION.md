@@ -20,6 +20,10 @@ When you spend a charge, the right wing disappears first. The left wing stays un
 
 Arcane mages get the same alert for **Missile Barrage** (buff IDs 400589 and 1326083), drawn in Blizzard's purple **Arcane Missiles** overlay art. The proc does not stack, so both wings light up together while it is active. Blinking, draining, spacing, size, transparency and position work exactly as for Fingers of Frost. Pick **Missile Barrage** in `/fiv` and click **Preview**, or type `/fiv test arcane`.
 
+## Stack icons: Heating Up and Arcane Blast
+
+Two small icons show the spell icon, current stack count and seconds left for **Heating Up** and **Arcane Blast**. Each has its own position: pick it in `/fiv`, move it with the sliders and click **Preview** (or use `/fiv test heatingup` / `/fiv test arcaneblast`).
+
 ## Expiry warning
 
 With blinking enabled, the wings remain steady while more than five seconds remain. During the **last five seconds**, the visible wings begin blinking, accelerating from approximately **one to four flashes per second** as time runs out.
