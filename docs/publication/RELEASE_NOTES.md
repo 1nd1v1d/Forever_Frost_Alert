@@ -1,8 +1,8 @@
-# Forever Frost Alert 0.4.1 — Beta
+# Forever Frost Alert 0.5.0 — Beta
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model.
 
-This update makes the optional drain mode empty the frost icon over the whole buff duration (15 seconds) instead of only the last five seconds. Charge spacing (`/fiv gap 0-600`) and drain mode (`/fiv drain on|off`) arrived in 0.4.0. Existing settings are preserved.
+This update adds arcane mages: the **Missile Barrage** proc (buff IDs 400589 and 1326083) lights both wings in Blizzard's purple Arcane Missiles art, with the same blink, drain, spacing and layout settings as Fingers of Frost. New **Heating Up** and **Arcane Blast** stack icons can each be moved and previewed. The settings window now picks one element at a time for position and preview. Existing settings are preserved.
 
 A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever.
 
@@ -15,6 +15,7 @@ A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever
 - Slash alternatives: `/fiv blink off`, `/fiv blink on`, `/fiv alpha 0–1` and `/fiv help`.
 
 - Left wing for one Fingers of Frost charge; both wings for two charges (buff ID 400670).
+- Both arcane wings while Missile Barrage is active (buff IDs 400589 and 1326083).
 - When enabled, blinking starts at five seconds remaining and accelerates from approximately 1 to 4 flashes per second.
 - Native bindings follow the actual remaining duration and charges, including refreshes and consumption.
 - Adjustable scale, opacity and position, saved per character.
@@ -25,7 +26,7 @@ A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever
 
 **Compatibility:** WoW Forever 1.60.1, interface 16001. Extract the `ForeverIcyVeins` folder into `_forever_/Interface/AddOns/` and enable **Forever Frost Alert**. Updating an existing installation preserves its settings; use `/reload` after updating.
 
-**Download:** `ForeverFrostAlert-0.4.1-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
+**Download:** `ForeverFrostAlert-0.5.0-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
 
 **Beta status:** the menu and native binding changes need live-client verification. Automated Lua/API-contract tests do not replace in-game testing. Charges are shown by the wings, with no numeric counter or timer.
 

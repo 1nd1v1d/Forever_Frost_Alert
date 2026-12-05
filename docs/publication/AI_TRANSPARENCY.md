@@ -1,6 +1,6 @@
 # AI transparency and scope
 
-Reviewed on **2026-11-13** for Forever Frost Alert **0.4.1**.
+Reviewed on **2026-11-13** for Forever Frost Alert **0.5.0**.
 
 **All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** The maintainer sets the requirements and publishes the project. Documentation and the original project icon were also AI-generated. The icon's generation prompt is recorded in `assets/branding/PROMPT.md`.
 

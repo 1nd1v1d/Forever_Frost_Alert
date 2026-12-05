@@ -4,22 +4,22 @@
 
 # Forever Frost Alert
 
-**A focused Fingers of Frost proc alert for World of Warcraft: Forever.**
+**A focused Fingers of Frost and Missile Barrage proc alert for World of Warcraft: Forever.**
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model. See [AI transparency and scope](docs/publication/AI_TRANSPARENCY.md).
 
-Glowing frost wings show your **Fingers of Frost** charges: one charge lights the left wing, and two charges light both wings. An optional accelerating blink warns you during the last five seconds. Open `/fiv` to adjust the display in a small settings window.
+Glowing frost wings show your **Fingers of Frost** charges: one charge lights the left wing, and two charges light both wings. Arcane mages get the same display for **Missile Barrage** in purple arcane art: both wings light up while the proc is active. An optional accelerating blink warns you during the last five seconds. Open `/fiv` to adjust the display in a small settings window.
 
 [Download the addon](https://github.com/1nd1v1d/Forever_Frost_Alert/releases) · [Report an issue](https://github.com/1nd1v1d/Forever_Frost_Alert/issues) · [Changelog](CHANGELOG.md)
 
 ## Features
 
-- Tracks the **Fingers of Frost** buff, spell ID **400670**.
+- Tracks the **Fingers of Frost** buff, spell ID **400670**, and the arcane **Missile Barrage** buff, spell IDs **400589** and **1326083**.
 - Shows the left wing for one charge and adds the right wing for the second charge.
 - Optional blinking at five seconds remaining, accelerating from about 1 to 4 flashes per second; enabled by default.
 - Uses a native Blizzard aura container to control visibility.
 - Settings window with a blink checkbox, 0–100% transparency, size and position sliders; saved per character.
-- Five-second preview that ends automatically when combat starts.
+- Five-second preview of every element (`/fiv test [arcane|heatingup|arcaneblast]`, or pick it in `/fiv`) that ends automatically when combat starts.
 - Click-through display with no additional addon dependencies.
 - Menu and chat automatically use the WoW client's language: German or English, with English as the fallback for other languages.
 
@@ -33,7 +33,7 @@ Built for **WoW Forever 1.60.1**, interface **16001**. Retail, Classic Era, TBC 
 
 ## Installation
 
-1. Download `ForeverFrostAlert-0.4.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
+1. Download `ForeverFrostAlert-0.5.0-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
 2. Extract the **ForeverIcyVeins** folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Check that `AddOns/ForeverIcyVeins/ForeverIcyVeins.toc` exists.
 4. Restart WoW if the new addon folder is not detected. Enable **Forever Frost Alert** in the addon list.

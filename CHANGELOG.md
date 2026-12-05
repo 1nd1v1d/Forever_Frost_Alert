@@ -2,6 +2,13 @@
 
 All project-specific source code was generated exclusively by AI, following the maintainer's instructions.
 
+## 0.5.0 - 2026-12-05
+
+- Adds arcane support: the **Missile Barrage** proc (buff IDs 400589 and 1326083) now shows both wings in Blizzard's purple Arcane Missiles overlay art. It does not stack, so both wings light up together; blinking, drain mode, spacing and all layout settings apply as for Fingers of Frost.
+- Adds `/fiv test arcane`. `/fiv spell` still overrides only the Fingers of Frost buff ID.
+- Adds **Heating Up** and **Arcane Blast** stack icons (spell icon, stack count, seconds left), each with its own position and a preview (`/fiv test heatingup`, `/fiv test arcaneblast`; `/fiv pos heatingup X Y`, `/fiv pos arcaneblast X Y`).
+- The settings window now has one element picker: horizontal/vertical position and the **Preview** button apply to the chosen element (Fingers of Frost, Missile Barrage, Heating Up or Arcane Blast). Both wing procs share one position.
+
 ## 0.4.1 - 2026-12-02
 
 - Drain mode now empties the frost icon over the whole 15-second buff duration instead of only the last five seconds. The preview still runs five seconds.

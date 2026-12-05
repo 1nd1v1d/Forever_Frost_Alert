@@ -55,7 +55,7 @@ Bei Erfolg zeigt das Protokoll **Upload accepted: CurseForge file …**. Am GitH
 
 1. Aktualisiere die Addon-Version in TOC und Lua-Status sowie die Versionsangaben in `docs/publication/project-metadata.json`. Aktualisiere außerdem README, Changelog und Release Notes. Tag, TOC und Metadaten müssen dieselbe Version angeben.
 2. Baue und teste das Addon entsprechend dem [Publishing Guide](UPLOAD_GUIDE.md). Committe und pushe die Änderungen.
-3. Erstelle für diesen Commit ein GitHub-Release mit passendem Tag, beispielsweise `v0.4.1`, und hänge das installierbare Addon-ZIP und seine Prüfsumme an.
+3. Erstelle für diesen Commit ein GitHub-Release mit passendem Tag, beispielsweise `v0.5.0`, und hänge das installierbare Addon-ZIP und seine Prüfsumme an.
 4. Veröffentliche das Release über GitHub oder einen mit deinem Benutzerkonto authentifizierten `gh release create`-Aufruf.
 
 **Beim Veröffentlichen** startet der Workflow automatisch:

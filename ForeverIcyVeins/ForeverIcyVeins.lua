@@ -4,23 +4,40 @@ if playerClass ~= "MAGE" then
     return
 end
 
--- Blizzard's built-in Frozen Fingers art; no external textures or libraries.
-local FROST_TEXTURE = 449489
-local SLOTS = { [-1] = "FingersOfFrostLeft", [1] = "FingersOfFrostRight" }
-local DEFAULTS = { scale = 1, alpha = 0.9, x = 0, y = 0, blink = true, drain = false, gap = 145 }
--- The proc aura, not the talent or the separate Icy Veins haste cooldown.
-local DEFAULT_SPELLS = { [400670] = true }
+-- Blizzard's built-in proc overlay art; no external textures or libraries.
+-- Frost: the Fingers of Frost proc aura (not the talent or Icy Veins), left wing at 1 charge, right at 2.
+-- Arcane: the Missile Barrage proc aura (SoD ID and the Forever client ID); it does not stack, so both wings show.
+local PROCS = {
+    frost = { key = "FingersOfFrost", texture = 449489, spells = { [400670] = true }, charges = true },
+    arcane = { key = "MissileBarrage", texture = 449486, spells = { [400589] = true, [1326083] = true } },
+}
+-- Stack icons: spell icon, stack count and remaining seconds, side by side on one movable anchor.
+-- Heating Up (fire, 20 s, 3 stacks in Forever).
+-- Arcane Blast (400573, 18 s) is a debuff on the mage. Blizzard forbids filtering player debuffs by spell ID,
+-- so this slot takes any debuff the player cast on themself; for a mage that is Arcane Blast.
+local STACK_ICONS = {
+    { key = "HeatingUp", spellID = 400625, maxStacks = 3, filter = "HELPFUL",
+        candidateFilters = { includeSpellIDs = { [400625] = true } } },
+    { key = "ArcaneBlast", spellID = 400573, maxStacks = 4, filter = "HARMFUL|PLAYER" },
+}
+-- Stack icon positions are relative to the wings' center.
+local DEFAULTS = {
+    scale = 1, alpha = 0.9, x = 0, y = 0, blink = true, drain = false, gap = 145,
+    HeatingUpX = 0, HeatingUpY = 0, ArcaneBlastX = -76, ArcaneBlastY = 0,
+}
 -- Native wings are restricted after setup, so spacing is an inline-art offset around this anchor.
 local BASE_GAP = 145
--- Fingers of Frost lasts 15 s; the preview aura lasts 5 s.
+-- Both procs last 15 s; the preview aura lasts 5 s.
 local DRAIN_SECONDS, PREVIEW_SECONDS = 15, 5
-local VERSION = "0.4.1"
+local VERSION = "0.5.0"
 local L = GetLocale() == "deDE" and {
-    preview = "5 Sekunden Vorschau: zwei Aufladungen, dann eine; mit deinen Anzeige-Einstellungen.",
-    spellHelp = "Bei abweichender Buff-ID: /fiv spell ID; Standard wiederherstellen: /fiv spell auto",
-    status = "Version %s; Eisige Finger; Skalierung %.2f; Deckkraft %.2f; Position %.0f / %.0f; Blinken %s; Buff-ID %s.",
+    preview = "5 Sekunden Vorschau: %s; mit deinen Anzeige-Einstellungen.",
+    spellHelp = "Bei abweichender Eisige-Finger-Buff-ID: /fiv spell ID; Standard wiederherstellen: /fiv spell auto",
+    names = { frost = "Eisige Finger", arcane = "Geschosssalve", heatingup = "Aufwaermen", arcaneblast = "Arkanschlag" },
+    element = "Position und Vorschau fuer:",
+    status = "Version %s; Eisige Finger, Geschosssalve, Aufwaermen und Arkanschlag; Skalierung %.2f; Deckkraft %.2f; Position %.0f / %.0f; Blinken %s; Buff-ID %s.",
     combat = "Vorschau und Einstellungen sind ausserhalb des Kampfes verfuegbar.",
-    position = "Position: /fiv pos X Y (z.B. /fiv pos 0 -50)",
+    position = "Position: /fiv pos [heatingup|arcaneblast] X Y (z.B. /fiv pos 0 -50)",
     gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID oder /fiv spell auto",
     saved = "Gespeichert. Mit /fiv test ansehen.",
@@ -36,16 +53,18 @@ local L = GetLocale() == "deDE" and {
     previewButton = "Vorschau",
     resetButton = "Zuruecksetzen",
     close = "Schliessen",
-    menuHint = "Wird sofort pro Charakter gespeichert. Aenderungen ausserhalb des Kampfes.",
+    menuHint = "Eisige Finger und Geschosssalve teilen eine Position. Wird sofort pro Charakter gespeichert; Aenderungen ausserhalb des Kampfes.",
     enabled = "an",
     disabled = "aus",
     blinkHelp = "/fiv blink on oder /fiv blink off",
 } or {
-    preview = "Showing a preview for 5 seconds: two charges, then one, using your display settings.",
-    spellHelp = "Override the buff ID: /fiv spell ID; restore the default: /fiv spell auto",
-    status = "Version %s; Fingers of Frost; Scale %.2f; Opacity %.2f; Position %.0f / %.0f; Blinking %s; Buff ID %s.",
+    preview = "Showing a preview of %s for 5 seconds, using your display settings.",
+    spellHelp = "Override the Fingers of Frost buff ID: /fiv spell ID; restore the default: /fiv spell auto",
+    names = { frost = "Fingers of Frost", arcane = "Missile Barrage", heatingup = "Heating Up", arcaneblast = "Arcane Blast" },
+    element = "Position and preview for:",
+    status = "Version %s; Fingers of Frost, Missile Barrage, Heating Up and Arcane Blast; Scale %.2f; Opacity %.2f; Position %.0f / %.0f; Blinking %s; Buff ID %s.",
     combat = "Preview and settings are available outside combat.",
-    position = "Position: /fiv pos X Y (e.g. /fiv pos 0 -50)",
+    position = "Position: /fiv pos [heatingup|arcaneblast] X Y (e.g. /fiv pos 0 -50)",
     gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID or /fiv spell auto",
     saved = "Saved. Use /fiv test to preview.",
@@ -61,12 +80,21 @@ local L = GetLocale() == "deDE" and {
     previewButton = "Preview",
     resetButton = "Reset",
     close = "Close",
-    menuHint = "Saved immediately per character. Change settings outside combat.",
+    menuHint = "Fingers of Frost and Missile Barrage share one position. Saved immediately per character; change settings outside combat.",
     enabled = "on",
     disabled = "off",
     blinkHelp = "/fiv blink on or /fiv blink off",
 }
-local settings, root, container, preview, options, appliedBlink
+-- Everything the menu and /fiv pos|test can address; both wing procs share the root position.
+local ELEMENTS = {
+    { name = "frost", proc = PROCS.frost, x = "x", y = "y" },
+    { name = "arcane", proc = PROCS.arcane, x = "x", y = "y" },
+    { name = "heatingup", icon = STACK_ICONS[1], x = "HeatingUpX", y = "HeatingUpY" },
+    { name = "arcaneblast", icon = STACK_ICONS[2], x = "ArcaneBlastX", y = "ArcaneBlastY" },
+}
+local SpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
+local settings, root, container, options, appliedBlink
+local previews = {}
 local nativeWings = {}
 local previewGeneration = 0
 
@@ -82,9 +110,21 @@ local function Number(value, fallback, minimum, maximum)
     return math.min(maximum, math.max(minimum, value))
 end
 
-local function SpellFilters()
-    local spells = DEFAULT_SPELLS
-    if settings.spellID then
+local function FindElement(name)
+    name = name:lower()
+    if name == "" then return ELEMENTS[1] end
+    for _, element in ipairs(ELEMENTS) do
+        if element.name == name then return element end
+    end
+end
+
+local function SlotKey(proc, side)
+    return proc.key .. (side == -1 and "Left" or "Right")
+end
+
+local function SpellFilters(proc)
+    local spells = proc.spells
+    if proc.charges and settings.spellID then
         spells = { [settings.spellID] = true }
     end
     return { includeSpellIDs = spells }
@@ -92,29 +132,29 @@ end
 
 local function UpdateSpellFilters()
     for _, side in ipairs({ -1, 1 }) do
-        container:SetAuraSlotCandidateFilters(SLOTS[side], SpellFilters())
+        container:SetAuraSlotCandidateFilters(SlotKey(PROCS.frost, side), SpellFilters(PROCS.frost))
     end
 end
 
 -- Inline artwork of one wing; fraction < 1 crops the top, keeping the bottom edge in place.
-local function WingArt(side, fraction)
+local function WingArt(proc, side, fraction)
     local left, right = 0, 128
     if side == 1 then
         left, right = 128, 0
     end
     local height = math.max(1, math.floor(256 * fraction + 0.5))
     return string.format("|T%d:%d:128:%d:%d:128:256:%d:%d:%d:256|t",
-        FROST_TEXTURE, height, side * (settings.gap - BASE_GAP), -(256 - height) / 2, left, right, 256 - height)
+        proc.texture, height, side * (settings.gap - BASE_GAP), -(256 - height) / 2, left, right, 256 - height)
 end
 
-local function BlinkFormatter(side, drainSeconds)
-    local art = WingArt(side, 1)
+local function BlinkFormatter(proc, side, drainSeconds)
+    local art = WingArt(proc, side, 1)
     local formatter = C_StringUtil.CreateNumericRuleFormatter()
     if settings.drain then
         -- Same preconfigured-rule approach: crop steps spread over the whole duration.
         local steps = 30
         for step = 0, steps - 1 do
-            formatter:AddBreakpoint({ threshold = drainSeconds * step / steps, format = WingArt(side, (step + 1) / steps) })
+            formatter:AddBreakpoint({ threshold = drainSeconds * step / steps, format = WingArt(proc, side, (step + 1) / steps) })
         end
         formatter:AddBreakpoint({ threshold = drainSeconds, format = art })
         return formatter
@@ -138,7 +178,7 @@ local function BlinkFormatter(side, drainSeconds)
     return formatter
 end
 
-local function CreateWing(parent, side, drainSeconds)
+local function CreateWing(parent, proc, side, drainSeconds)
     -- Inline artwork lets a native duration text binding render or clear the
     -- wing using the formatter, without comparing hidden aura data in Lua.
     local wing = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -148,7 +188,7 @@ local function CreateWing(parent, side, drainSeconds)
     wing:SetJustifyH("CENTER")
     wing:SetJustifyV("MIDDLE")
     local binding = C_DurationUtil.CreateDurationTextBinding()
-    binding:SetFormatter(BlinkFormatter(side, drainSeconds))
+    binding:SetFormatter(BlinkFormatter(proc, side, drainSeconds))
     binding:SetExpiredText("")
     binding:SetZeroDurationText("")
     binding:SetUpdateInterval(0.02)
@@ -160,16 +200,23 @@ local function ApplySettings()
     root:SetPoint("CENTER", UIParent, "CENTER", settings.x, settings.y)
     root:SetScale(settings.scale)
     root:SetAlpha(settings.alpha)
+    -- Native icons are anchored to these plain frames, so moving them never touches the protected buttons.
+    for _, element in ipairs(ELEMENTS) do
+        if element.icon then
+            element.icon.anchor:ClearAllPoints()
+            element.icon.anchor:SetPoint("CENTER", root, "CENTER", settings[element.x], settings[element.y])
+        end
+    end
     if container and appliedBlink ~= tostring(settings.blink) .. tostring(settings.drain) .. settings.gap then
         -- Native binding configuration may be changed outside combat. Rebind
         -- explicitly: do not rely on copied formatters sharing mutable state.
         for _, record in ipairs(nativeWings) do
-            record.binding:SetFormatter(BlinkFormatter(record.side, DRAIN_SECONDS))
+            record.binding:SetFormatter(BlinkFormatter(record.proc, record.side, DRAIN_SECONDS))
             record.button:SetDurationText(record.wing, { binding = record.binding })
         end
-        if preview then
+        for _, preview in pairs(previews) do
             for side, binding in pairs(preview.bindings) do
-                binding:SetFormatter(BlinkFormatter(side, PREVIEW_SECONDS))
+                binding:SetFormatter(BlinkFormatter(preview.proc, side, PREVIEW_SECONDS))
             end
         end
         appliedBlink = tostring(settings.blink) .. tostring(settings.drain) .. settings.gap
@@ -178,7 +225,7 @@ end
 
 local function StopPreview()
     previewGeneration = previewGeneration + 1
-    if preview then
+    for _, preview in pairs(previews) do
         preview:Hide()
         for _, binding in pairs(preview.bindings) do
             binding:Disable()
@@ -189,51 +236,87 @@ local function StopPreview()
     end
 end
 
-local function ShowPreview()
+local function CreateWingPreview(proc)
+    local preview = CreateFrame("Frame", nil, root)
+    preview:SetAllPoints(root)
+    preview:EnableMouse(false)
+    preview.proc, preview.wings, preview.bindings = proc, {}, {}
+    for _, side in ipairs({ -1, 1 }) do
+        local holder = CreateFrame("Frame", nil, preview)
+        holder:SetAllPoints(preview)
+        holder:EnableMouse(false)
+        local wing, binding = CreateWing(holder, proc, side, PREVIEW_SECONDS)
+        binding:SetFontString(wing)
+        preview.wings[side], preview.bindings[side] = holder, binding
+    end
+    return preview
+end
+
+-- Mirrors the native stack icon: spell icon, stack count rising to its maximum, seconds left.
+local function CreateIconPreview(slot)
+    local preview = CreateFrame("Frame", nil, root)
+    preview:SetSize(64, 64)
+    preview:SetPoint("CENTER", slot.anchor, "CENTER")
+    preview:EnableMouse(false)
+    preview.bindings = {}
+    local icon = preview:CreateTexture(nil, "ARTWORK")
+    icon:SetAllPoints(preview)
+    icon:SetTexture(SpellTexture(slot.spellID) or 134400)
+    local count = preview:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    count:SetPoint("BOTTOMRIGHT", preview, "BOTTOMRIGHT", -2, 2)
+    local remaining = preview:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    remaining:SetPoint("TOP", preview, "BOTTOM", 0, -2)
+    preview.count, preview.remaining = count, remaining
+    -- The preview's own timer is plain Lua time, not secret aura data.
+    preview:SetScript("OnUpdate", function(self)
+        local left = math.max(0, self.expires - GetTime())
+        local stacks = 1 + math.floor((PREVIEW_SECONDS - left) * slot.maxStacks / PREVIEW_SECONDS)
+        count:SetText(tostring(math.min(slot.maxStacks, stacks)))
+        remaining:SetText(tostring(math.ceil(left)))
+    end)
+    return preview
+end
+
+local function ShowPreview(element)
+    local preview = previews[element.name]
     if not preview then
-        preview = CreateFrame("Frame", nil, root)
-        preview:SetAllPoints(root)
-        preview:EnableMouse(false)
-        preview.wings, preview.bindings = {}, {}
-        for _, side in ipairs({ -1, 1 }) do
-            local holder = CreateFrame("Frame", nil, preview)
-            holder:SetAllPoints(preview)
-            holder:EnableMouse(false)
-            local wing, binding = CreateWing(holder, side, PREVIEW_SECONDS)
-            binding:SetFontString(wing)
-            preview.wings[side], preview.bindings[side] = holder, binding
-        end
+        preview = element.icon and CreateIconPreview(element.icon) or CreateWingPreview(element.proc)
+        previews[element.name] = preview
     end
     -- A separate, ordinary frame: never fake a buff on the native AuraButton.
     StopPreview()
     container:Hide()
+    preview.expires = GetTime() + PREVIEW_SECONDS
     local duration = C_DurationUtil.CreateDuration()
     duration:SetTimeFromStart(GetTime(), PREVIEW_SECONDS)
-    for _, side in ipairs({ -1, 1 }) do
+    for side, binding in pairs(preview.bindings) do
         preview.wings[side]:Show()
-        preview.bindings[side]:SetDuration(duration)
-        preview.bindings[side]:Enable()
+        binding:SetDuration(duration)
+        binding:Enable()
     end
     preview:Show()
     local generation = previewGeneration
-    C_Timer.After(2.5, function()
-        if generation == previewGeneration then
-            preview.wings[1]:Hide()
-        end
-    end)
+    if element.proc and element.proc.charges then
+        -- Two charges, then one.
+        C_Timer.After(2.5, function()
+            if generation == previewGeneration then
+                preview.wings[1]:Hide()
+            end
+        end)
+    end
     C_Timer.After(5, function()
         if generation == previewGeneration then
             StopPreview()
         end
     end)
-    Say(L.preview)
+    Say(string.format(L.preview, L.names[element.name]))
 end
 
 local function OpenOptions()
     if not options then
         local panel = CreateFrame("Frame", "ForeverFrostAlertOptions", UIParent, "BasicFrameTemplateWithInset")
         options = panel
-        panel:SetSize(440, 500)
+        panel:SetSize(440, 560)
         panel:SetPoint("CENTER", UIParent, "CENTER")
         panel:SetFrameStrata("DIALOG")
         panel:SetClampedToScreen(true)
@@ -245,7 +328,11 @@ local function OpenOptions()
         panel.TitleText:SetText("Forever Frost Alert")
         table.insert(UISpecialFrames, "ForeverFrostAlertOptions")
 
+        panel.element = 1
+        local function Selected() return ELEMENTS[panel.element] end
+
         local function Change(key, value)
+            if type(key) == "function" then key = key() end
             if InCombatLockdown() then
                 panel:Hide()
                 Say(L.combat)
@@ -305,12 +392,36 @@ local function OpenOptions()
                 function() return (1 - settings.alpha) * 100 end, function(value) return 1 - value / 100 end),
             Slider("scale", L.scale, 50, 200, 5, -185,
                 function() return settings.scale * 100 end, function(value) return value / 100 end),
-            Slider("x", L.x, -1500, 1500, 5, -245, function() return settings.x end, Identity),
-            Slider("y", L.y, -1000, 1000, 5, -305, function() return settings.y end, Identity),
-            Slider("gap", L.gap, 0, 600, 5, -365, function() return settings.gap end, Identity),
+            Slider("gap", L.gap, 0, 600, 5, -245, function() return settings.gap end, Identity),
+            -- These two follow the element picked below.
+            Slider(function() return Selected().x end, L.x, -1500, 1500, 5, -385,
+                function() return settings[Selected().x] end, Identity),
+            Slider(function() return Selected().y end, L.y, -1000, 1000, 5, -445,
+                function() return settings[Selected().y] end, Identity),
         }
+
+        local elementCaption = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        elementCaption:SetPoint("TOP", panel, "TOP", 0, -290)
+        elementCaption:SetText(L.element)
+        local elementName = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        elementName:SetPoint("TOP", panel, "TOP", 0, -314)
+        local function Arrow(label, x, delta)
+            local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+            button:SetSize(32, 24)
+            button:SetPoint("TOP", panel, "TOP", x, -308)
+            button:SetText(label)
+            button:SetScript("OnClick", function()
+                panel.element = (panel.element - 1 + delta) % #ELEMENTS + 1
+                panel.Refresh()
+            end)
+            return button
+        end
+        panel.previous = Arrow("<", -120, -1)
+        panel.next = Arrow(">", 120, 1)
+
         panel.Refresh = function()
             panel.syncing = true
+            elementName:SetText(L.names[Selected().name])
             panel.blink:SetChecked(settings.blink)
             panel.drain:SetChecked(settings.drain)
             for _, control in ipairs(panel.controls) do
@@ -327,7 +438,7 @@ local function OpenOptions()
 
         local function Button(label, x, callback)
             local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            button:SetSize(120, 24)
+            button:SetSize(100, 24)
             button:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", x, 20)
             button:SetText(label)
             button:SetScript("OnClick", callback)
@@ -335,9 +446,9 @@ local function OpenOptions()
         end
         panel.preview = Button(L.previewButton, 20, function()
             if InCombatLockdown() then return end
-            ShowPreview()
+            ShowPreview(Selected())
         end)
-        panel.reset = Button(L.resetButton, 160, function()
+        panel.reset = Button(L.resetButton, 170, function()
             if InCombatLockdown() then return end
             for key, value in pairs(DEFAULTS) do settings[key] = value end
             settings.spellID = nil
@@ -345,7 +456,7 @@ local function OpenOptions()
             ApplySettings()
             panel.Refresh()
         end)
-        panel.close = Button(L.close, 300, function() panel:Hide() end)
+        panel.close = Button(L.close, 320, function() panel:Hide() end)
         panel:SetScript("OnShow", panel.Refresh)
     end
     options.Refresh()
@@ -353,7 +464,7 @@ local function OpenOptions()
 end
 
 local function Help()
-    Say("/fiv options | test | blink on/off | drain on/off | scale 0.5-2 | alpha 0-1 | pos X Y | gap 0-600 | reset | status")
+    Say("/fiv options | test [arcane|heatingup|arcaneblast] | blink on/off | drain on/off | scale 0.5-2 | alpha 0-1 | pos [heatingup|arcaneblast] X Y | gap 0-600 | reset | status")
     Say(L.spellHelp)
 end
 
@@ -379,7 +490,12 @@ local function Command(message)
         OpenOptions()
         return
     elseif command == "test" then
-        ShowPreview()
+        local element = FindElement(arguments)
+        if not element then
+            Help()
+            return
+        end
+        ShowPreview(element)
         return
     elseif command == "reset" then
         for key, value in pairs(DEFAULTS) do
@@ -413,14 +529,15 @@ local function Command(message)
         end
         settings[command] = value
     elseif command == "pos" then
-        local x, y = arguments:match("^(%S+)%s+(%S+)$")
+        local name, x, y = arguments:match("^(%a*)%s*(%S+)%s+(%S+)$")
+        local element = name and FindElement(name)
         x = Number(x, nil, -1500, 1500)
         y = Number(y, nil, -1000, 1000)
-        if not x or not y then
+        if not element or not x or not y then
             Say(L.position)
             return
         end
-        settings.x, settings.y = x, y
+        settings[element.x], settings[element.y] = x, y
     elseif command == "gap" then
         local value = Number(arguments, nil, 0, 600)
         if not value then
@@ -467,9 +584,13 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
     settings.alpha = Number(settings.alpha, DEFAULTS.alpha, 0, 1)
     if type(settings.blink) ~= "boolean" then settings.blink = DEFAULTS.blink end
     if type(settings.drain) ~= "boolean" then settings.drain = DEFAULTS.drain end
-    settings.x = Number(settings.x, DEFAULTS.x, -1500, 1500)
-    settings.y = Number(settings.y, DEFAULTS.y, -1000, 1000)
+    for _, element in ipairs(ELEMENTS) do
+        settings[element.x] = Number(settings[element.x], DEFAULTS[element.x], -1500, 1500)
+        settings[element.y] = Number(settings[element.y], DEFAULTS[element.y], -1000, 1000)
+    end
     settings.gap = Number(settings.gap, DEFAULTS.gap, 0, 600)
+    -- Replaced by per-icon positions before release.
+    settings.iconX, settings.iconY = nil, nil
     local spellID = Number(settings.spellID, nil, 1, 9999999)
     settings.spellID = spellID and math.floor(spellID) or nil
     -- Migrate an explicit override from 0.1.0 to the corrected proc.
@@ -482,6 +603,11 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
     root:SetSize(512, 256)
     root:SetFrameStrata("HIGH")
     root:EnableMouse(false)
+    for _, slot in ipairs(STACK_ICONS) do
+        slot.anchor = CreateFrame("Frame", nil, root)
+        slot.anchor:SetSize(64, 64)
+        slot.anchor:EnableMouse(false)
+    end
     ApplySettings()
 
     -- Set up the native button before PLAYER_LOGIN. Afterwards its layout is
@@ -491,25 +617,58 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
         local native = CreateFrame("AuraContainer", nil, root, "CustomAuraContainerTemplate")
         native:SetAllPoints(root)
         native:EnableMouse(false)
-        for _, side in ipairs({ -1, 1 }) do
-            native:AddAuraSlot(SLOTS[side], "HELPFUL", {
-                candidateFilters = SpellFilters(),
-                initializeFrame = function(button)
-                    button:SetSize(512, 256)
-                    button:SetPoint("CENTER", native, "CENTER")
-                    button:EnableMouse(false)
-                    local charges = CreateFrame("StatusBar", nil, button)
-                    charges:SetAllPoints(button)
-                    charges:EnableMouse(false)
-                    local wing, binding = CreateWing(charges, side, DRAIN_SECONDS)
-                    button:SetApplicationBar(charges, {
-                        minApplications = side == -1 and 1 or 2,
-                        maxApplications = 2,
-                    })
-                    button:SetDurationText(wing, { binding = binding })
-                    nativeWings[#nativeWings + 1] = { button = button, wing = wing, binding = binding, side = side }
-                end,
-            })
+        for _, style in ipairs({ "frost", "arcane" }) do
+            local proc = PROCS[style]
+            for _, side in ipairs({ -1, 1 }) do
+                native:AddAuraSlot(SlotKey(proc, side), "HELPFUL", {
+                    candidateFilters = SpellFilters(proc),
+                    initializeFrame = function(button)
+                        button:SetSize(512, 256)
+                        button:SetPoint("CENTER", native, "CENTER")
+                        button:EnableMouse(false)
+                        -- Non-stacking auras report no applications, so only frost wings sit on a charge bar.
+                        local holder = CreateFrame(proc.charges and "StatusBar" or "Frame", nil, button)
+                        holder:SetAllPoints(button)
+                        holder:EnableMouse(false)
+                        local wing, binding = CreateWing(holder, proc, side, DRAIN_SECONDS)
+                        if proc.charges then
+                            button:SetApplicationBar(holder, {
+                                minApplications = side == -1 and 1 or 2,
+                                maxApplications = 2,
+                            })
+                        end
+                        button:SetDurationText(wing, { binding = binding })
+                        nativeWings[#nativeWings + 1] = {
+                            button = button, wing = wing, binding = binding, side = side, proc = proc,
+                        }
+                    end,
+                })
+            end
+        end
+        for _, slot in ipairs(STACK_ICONS) do
+        native:AddAuraSlot(slot.key, slot.filter, {
+            candidateFilters = slot.candidateFilters,
+            initializeFrame = function(button)
+                button:SetSize(64, 64)
+                button:SetPoint("CENTER", slot.anchor, "CENTER")
+                button:EnableMouse(false)
+                local icon = button:CreateTexture(nil, "ARTWORK")
+                icon:SetAllPoints(button)
+                button:SetIcon(icon)
+                -- Blizzard's default count hides a single stack, so a rule per stack shows "1" too.
+                local stacks = C_StringUtil.CreateNumericRuleFormatter()
+                for count = 1, 10 do
+                    stacks:AddBreakpoint({ threshold = count, format = tostring(count) })
+                end
+                local count = button:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+                count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -2, 2)
+                button:SetApplicationCount(count, { formatter = stacks })
+                -- Empty options: Blizzard's default seconds formatter counts the remaining time down.
+                local remaining = button:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+                remaining:SetPoint("TOP", button, "BOTTOM", 0, -2)
+                button:SetDurationText(remaining, {})
+            end,
+        })
         end
         native:SetUnit("player")
         return native

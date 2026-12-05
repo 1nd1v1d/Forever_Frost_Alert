@@ -1,6 +1,6 @@
 # Forever Frost Alert
 
-**Track your Fingers of Frost charges at a glance.**
+**Track your Fingers of Frost charges and Missile Barrage procs at a glance.**
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model. Blizzard's client code and artwork are separate from this project's generated code.
 
@@ -15,6 +15,10 @@ Forever Frost Alert gives your mage a clear, Retail-style visual cue for **Finge
 | Two charges | Left and right wings |
 
 When you spend a charge, the right wing disappears first. The left wing stays until you spend the last charge or the buff expires.
+
+## Arcane: Missile Barrage
+
+Arcane mages get the same alert for **Missile Barrage** (buff IDs 400589 and 1326083), drawn in Blizzard's purple **Arcane Missiles** overlay art. The proc does not stack, so both wings light up together while it is active. Blinking, draining, spacing, size, transparency and position work exactly as for Fingers of Frost. Pick **Missile Barrage** in `/fiv` and click **Preview**, or type `/fiv test arcane`.
 
 ## Expiry warning
 
@@ -83,12 +87,15 @@ The folder keeps its original name for compatibility. Do not rename it. Restart 
 | `/fiv` or `/fiv options` | Open settings |
 | `/fiv help` | Show command help |
 | `/fiv test` | Preview two charges, then one, using your current settings |
+| `/fiv test arcane` | Preview the Missile Barrage wings |
+| `/fiv test heatingup` / `/fiv test arcaneblast` | Preview the Heating Up / Arcane Blast stack icon |
 | `/fiv blink off` / `/fiv blink on` | Disable / enable the expiry blink |
 | `/fiv drain on` / `/fiv drain off` | Enable / disable the draining icon (replaces blinking) |
 | `/fiv gap 200` | Change the spacing between the two charges; range 0–600, default 145 |
 | `/fiv scale 1.2` | Change size; range 0.5–2 |
 | `/fiv alpha 0.8` | Change opacity; range 0–1 |
-| `/fiv pos 0 -50` | Move relative to screen center; positive X moves right, positive Y moves up |
+| `/fiv pos 0 -50` | Move the wings relative to screen center; positive X moves right, positive Y moves up |
+| `/fiv pos heatingup 0 80` | Move a stack icon (`heatingup` or `arcaneblast`) relative to the wings' center |
 | `/fiv reset` | Restore defaults |
 | `/fiv status` | Show the installed version and settings |
 

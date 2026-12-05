@@ -22,6 +22,7 @@ function UnitClass() return "Mage", playerClass end
 function GetLocale() return locale end
 function InCombatLockdown() return combat end
 function GetTime() return now end
+function GetSpellTexture(id) return 1000000 + id end
 function UnitAura() error("Legacy aura queries must not be used") end
 function UnitBuff() error("Legacy buff queries must not be used") end
 function CombatLogGetCurrentEventInfo() error("Combat log must not be used") end
@@ -130,7 +131,7 @@ function methods:CreateTexture(_, layer)
 end
 function methods:CreateFontString(_, layer, template)
     assert(not self.restricted)
-    assert(template == "GameFontNormal" or template == "GameFontHighlightSmall")
+    assert(template == "GameFontNormal" or template == "GameFontHighlightSmall" or template == "GameFontNormalHuge")
     local font = setmetatable({ parent = self, layer = layer }, { __index = methods })
     table.insert(self.fontStrings, font)
     return font
@@ -139,16 +140,22 @@ function methods:SetApplicationBar(bar, options)
     assert(not self.restricted and bar.kind == "StatusBar" and bar.parent == self)
     self.applicationBar, self.applicationOptions = bar, options
 end
+function methods:SetIcon(texture) self.icon = texture end
+function methods:SetApplicationCount(font, options)
+    assert(not self.restricted and font.parent == self and type(options) == "table")
+    self.applicationCount, self.applicationCountOptions = font, options
+end
 function methods:SetDurationText(font, options)
-    assert((not self.restricted or not combat) and font.parent.parent == self)
-    self.durationBinding = options.binding:Copy()
+    assert((not self.restricted or not combat) and (font.parent == self or font.parent.parent == self))
+    -- Without a binding Blizzard uses its own seconds formatter.
+    self.durationBinding = options.binding and options.binding:Copy() or C_DurationUtil.CreateDurationTextBinding()
     self.durationBinding:SetFontString(font)
 end
 function methods:RegisterEvent(event) self.events[event] = true end
 function methods:UnregisterEvent(event) self.events[event] = nil end
 function methods:SetScript(kind, callback)
     assert(kind == "OnEvent" or kind == "OnShow" or kind == "OnClick" or kind == "OnValueChanged"
-        or kind == "OnDragStart" or kind == "OnDragStop", "Unexpected addon script: " .. kind)
+        or kind == "OnDragStart" or kind == "OnDragStop" or kind == "OnUpdate", "Unexpected addon script: " .. kind)
     self.scripts = self.scripts or {}
     self.scripts[kind] = callback
     if kind == "OnEvent" then self.callback = callback end
@@ -166,19 +173,21 @@ local function validateFilters(filters)
 end
 function methods:AddAuraSlot(key, filter, options)
     assert(self.kind == "AuraContainer")
-    assert(filter == "HELPFUL", "Only helpful buffs are permitted")
+    assert(filter == "HELPFUL" or (filter == "HARMFUL|PLAYER" and key == "ArcaneBlast"), "Only buffs, plus self-cast debuffs")
     self.slots = self.slots or {}
     assert(not self.slots[key], "Slot keys must be unique")
-    validateFilters(options.candidateFilters)
+    -- Blizzard ignores spell-ID filters on player debuffs, so that slot must not rely on them.
+    if filter == "HELPFUL" then validateFilters(options.candidateFilters) else assert(options.candidateFilters == nil) end
     local button = CreateFrame("AuraButton", nil, self, "CustomAuraButtonTemplate")
     options.initializeFrame(button)
     assert(button.mouse[1] == false, "Must allow clicks through")
-    assert(button.applicationBar and button.durationBinding, "Native charge and duration bindings are required")
+    assert(button.durationBinding, "Native duration binding is required")
     button.restricted = true
-    button.applicationBar.restricted = true
-    button.durationBinding.font.restricted = true
+    if button.applicationBar then button.applicationBar.restricted = true end
+    if button.durationBinding then button.durationBinding.font.restricted = true end
     self.slots[key] = { button = button, filters = options.candidateFilters }
-    self.slot, self.filters, self.button = key, options.candidateFilters, button
+    -- Shorthand fields track the frost slots, which the buff-ID override changes.
+    if key:find("^FingersOfFrost") then self.slot, self.filters, self.button = key, options.candidateFilters, button end
     nativeContainer = self
     return button
 end
@@ -215,18 +224,27 @@ function Fire(event, ...)
 end
 function RunTimer(index) timers[index].callback() end
 function Command(message) SlashCmdList.FOREVERICYVEINS(message) end
-function NativeAura(applications, remaining)
-    for _, slot in pairs(nativeContainer.slots) do
+-- Non-stacking auras report 0 applications while active.
+function NativeAura(applications, remaining, prefix)
+    prefix = prefix or "FingersOfFrost"
+    for key, slot in pairs(nativeContainer.slots) do
         local button = slot.button
-        button.shown = { applications > 0 and remaining > 0 }
-        button.applicationBar.shown = { applications >= button.applicationOptions.minApplications }
+        local active = key:sub(1, #prefix) == prefix and remaining > 0
+            and (applications > 0 or not button.applicationBar)
+        button.shown = { active }
+        if button.applicationBar then
+            button.applicationBar.shown = { applications >= button.applicationOptions.minApplications }
+        end
         local binding = button.durationBinding
-        binding.font.text = remaining > 0 and binding.formatter:FormatNumber(remaining) or binding.expired
+        if binding and binding.formatter then
+            binding.font.text = remaining > 0 and binding.formatter:FormatNumber(remaining) or binding.expired
+        end
     end
 end
 function WingVisible(key)
     local button = nativeContainer.slots[key].button
-    return button.shown[1] and button.applicationBar.shown[1] and button.durationBinding.font.text ~= ""
+    return button.shown[1] and (not button.applicationBar or button.applicationBar.shown[1])
+        and button.durationBinding.font.text ~= ""
 end
 '''
 
@@ -253,7 +271,7 @@ class AddonTests(unittest.TestCase):
             assert(not nativeContainer.filters.includeSpellIDs[12472])
             local count = 0
             for _ in pairs(nativeContainer.filters.includeSpellIDs) do count = count + 1 end
-            assert(count == 1, "Only Fingers of Frost should trigger the effect")
+            assert(count == 1, "Only Fingers of Frost should trigger the frost effect")
             local left = nativeContainer.slots.FingersOfFrostLeft.button
             local right = nativeContainer.slots.FingersOfFrostRight.button
             assert(left.applicationOptions.minApplications == 1)
@@ -265,6 +283,107 @@ class AddonTests(unittest.TestCase):
             assert(left.durationBinding.interval == 0.02 and right.durationBinding.interval == 0.02)
             assert(not ForeverIcyVeinsFrame.mouse[1])
         ''')
+
+    def test_missile_barrage_shows_both_arcane_wings(self):
+        lua = client()
+        lua.execute('''
+            local left = nativeContainer.slots.MissileBarrageLeft
+            local right = nativeContainer.slots.MissileBarrageRight
+            assert(left.filters.includeSpellIDs[400589] and right.filters.includeSpellIDs[1326083])
+            assert(not left.button.applicationBar and not right.button.applicationBar)
+            local art = left.button.durationBinding.formatter:FormatNumber(10)
+            assert(art:find("^|T449486:") and art:find("128:256:0:128:0:256", 1, true))
+            assert(right.button.durationBinding.formatter:FormatNumber(10):find("128:256:128:0:0:256", 1, true))
+            NativeAura(0, 10, "MissileBarrage")
+            assert(WingVisible("MissileBarrageLeft") and WingVisible("MissileBarrageRight"))
+            assert(not WingVisible("FingersOfFrostLeft"))
+            NativeAura(2, 10)
+            assert(not WingVisible("MissileBarrageLeft") and WingVisible("FingersOfFrostRight"))
+            Command("spell 12345")
+            assert(left.filters.includeSpellIDs[400589] and not left.filters.includeSpellIDs[12345])
+            Command("drain on")
+            assert(left.button.durationBinding.formatter:FormatNumber(0.1):find("^|T449486:"))
+            Command("test arcane")
+            assert(#timers == 1 and timers[1].seconds == 5)
+            local preview = frames[#frames].parent
+            assert(preview.wings[1].shown[1] and preview.wings[-1].shown[1])
+            assert(preview.bindings[1].formatter:FormatNumber(4):find("^|T449486:"))
+            Command("test")
+            assert(not preview.shown[1])
+        ''')
+
+    def test_heating_up_icon_shows_native_stacks_and_remaining_time(self):
+        lua = client()
+        lua.execute('''
+            local slot = nativeContainer.slots.HeatingUp
+            assert(slot.filters.includeSpellIDs[400625])
+            local button = slot.button
+            assert(button.icon and button.icon.parent == nil and button.textures[1] == button.icon)
+            local stacks = button.applicationCountOptions.formatter
+            assert(stacks:FormatNumber(1) == "1" and stacks:FormatNumber(3) == "3" and stacks:FormatNumber(4) == "4")
+            assert(button.durationBinding.font.parent == button and button.durationBinding.formatter == nil)
+            assert(button.applicationCount ~= button.durationBinding.font)
+            assert(not button.applicationBar and button.mouse[1] == false)
+            local anchor = button.point[2]
+            assert(anchor ~= nativeContainer and anchor.parent == ForeverIcyVeinsFrame)
+            Command("pos heatingup 120 -80")
+            assert(ForeverIcyVeinsDB.HeatingUpX == 120 and ForeverIcyVeinsDB.HeatingUpY == -80)
+            assert(anchor.point[4] == 120 and anchor.point[5] == -80)
+            assert(ForeverIcyVeinsDB.x == 0, "Moving an icon must not move the wings")
+            Command("pos heatingup 5000 nope"); assert(ForeverIcyVeinsDB.HeatingUpX == 120)
+            Command("pos nothing 1 1"); assert(ForeverIcyVeinsDB.HeatingUpX == 120)
+            Command("options")
+            local menu = ForeverFrostAlertOptions
+            menu.next:Click(); menu.next:Click()
+            assert(menu.controls[4].slider.value == 120)
+            menu.controls[4].slider:SetValue(-300)
+            menu.controls[5].slider:SetValue(40)
+            assert(anchor.point[4] == -300 and anchor.point[5] == 40 and ForeverIcyVeinsDB.x == 0)
+            Command("reset"); assert(anchor.point[4] == 0 and anchor.point[5] == 0)
+            combat = true; Command("pos heatingup 10 10"); assert(ForeverIcyVeinsDB.HeatingUpX == 0)
+        ''')
+
+    def test_arcane_blast_stacks_sit_beside_heating_up(self):
+        lua = client()
+        lua.execute('''
+            local heat = nativeContainer.slots.HeatingUp.button
+            for _, key in ipairs({ "ArcaneBlast" }) do
+                local slot = nativeContainer.slots[key]
+                assert(slot.filters == nil)
+                local anchor = slot.button.point[2]
+                assert(anchor ~= heat.point[2] and anchor.point[4] == -76 and anchor.point[5] == 0)
+                Command("pos arcaneblast 10 20")
+                assert(anchor.point[4] == 10 and heat.point[2].point[4] == 0)
+                local stacks = slot.button.applicationCountOptions.formatter
+                assert(stacks:FormatNumber(1) == "1" and stacks:FormatNumber(4) == "4" and stacks:FormatNumber(6) == "6")
+            end
+        ''')
+
+    def test_stack_icon_previews_follow_their_position(self):
+        for name, spell, max_stacks, steps in (("heatingup", 400625, 3, 2), ("arcaneblast", 400573, 4, 3)):
+            with self.subTest(name=name):
+                lua = client('locale = "enUS"')
+                lua.globals().name, lua.globals().spell, lua.globals().maxStacks = name, spell, max_stacks
+                lua.globals().steps = steps
+                lua.execute('''
+                    Command("pos " .. name .. " 40 -60")
+                    Command("options")
+                    local menu = ForeverFrostAlertOptions
+                    for _ = 1, steps do menu.next:Click() end
+                    menu.preview:Click()
+                    assert(#timers == 1 and timers[1].seconds == 5 and not nativeContainer.shown[1])
+                    local preview = frames[#frames]
+                    assert(preview.textures[1].texture[1] == 1000000 + spell)
+                    assert(preview.point[2].point[4] == 40 and preview.point[2].point[5] == -60)
+                    preview.scripts.OnUpdate(preview)
+                    assert(preview.count.textValue[1] == "1" and preview.remaining.textValue[1] == "5")
+                    now = now + 4.9; preview.scripts.OnUpdate(preview)
+                    assert(preview.count.textValue[1] == tostring(maxStacks) and preview.remaining.textValue[1] == "1")
+                    assert(messages[#messages]:find("preview of", 1, true))
+                    RunTimer(1)
+                    assert(not preview.shown[1] and nativeContainer.shown[1])
+                    Command("test " .. name); assert(preview.shown[1])
+                ''')
 
     def test_preview_times_out_without_mutating_native_button(self):
         lua = client()
@@ -396,9 +515,11 @@ class AddonTests(unittest.TestCase):
             assert(ForeverIcyVeinsDB.blink == true)
             Command("blink off")
             assert(ForeverIcyVeinsDB.blink == false)
-            for _, slot in pairs(nativeContainer.slots) do
-                local formatter = slot.button.durationBinding.formatter
-                for tick = 1, 500 do assert(formatter:FormatNumber(tick / 100) ~= "") end
+            for key, slot in pairs(nativeContainer.slots) do
+                local formatter = slot.button.durationBinding and slot.button.durationBinding.formatter
+                if key:find("Left$") or key:find("Right$") then
+                    for tick = 1, 500 do assert(formatter:FormatNumber(tick / 100) ~= "") end
+                end
             end
             NativeAura(1, 4.5)
             assert(WingVisible("FingersOfFrostLeft") and not WingVisible("FingersOfFrostRight"))
@@ -440,8 +561,8 @@ class AddonTests(unittest.TestCase):
             menu.controls[1].slider:SetValue(75)
             assert(ForeverIcyVeinsDB.alpha == 0.25 and ForeverIcyVeinsFrame.alpha[1] == 0.25)
             menu.controls[2].slider:SetValue(125)
-            menu.controls[3].slider:SetValue(200)
-            menu.controls[4].slider:SetValue(-40)
+            menu.controls[4].slider:SetValue(200)
+            menu.controls[5].slider:SetValue(-40)
             assert(ForeverIcyVeinsDB.scale == 1.25 and ForeverIcyVeinsDB.x == 200 and ForeverIcyVeinsDB.y == -40)
             menu.preview:Click()
             assert(#timers == 2 and not nativeContainer.shown[1])
