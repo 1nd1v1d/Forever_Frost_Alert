@@ -84,6 +84,6 @@ If the preview works but Fingers of Frost never appears, type `/fiv spell auto` 
 
 ## Support and source
 
-[Report a bug](https://github.com/1nd1v1d/Forever_Frost_Alert/issues) · [Source code](https://github.com/1nd1v1d/Forever_Frost_Alert) · [Changelog](https://github.com/1nd1v1d/Forever_Frost_Alert/blob/main/CHANGELOG.md)
+[Report a bug](https://github.com/1nd1v1d/Forever_Mage_Procs/issues) · [Source code](https://github.com/1nd1v1d/Forever_Mage_Procs) · [Changelog](https://github.com/1nd1v1d/Forever_Mage_Procs/blob/main/CHANGELOG.md)
 
 MIT-licensed project source. The in-game artwork is referenced from the WoW client and is not bundled. The project icon is original AI-generated branding and is not a gameplay screenshot. This independent addon is not affiliated with or endorsed by Blizzard Entertainment.

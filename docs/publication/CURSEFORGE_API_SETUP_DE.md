@@ -17,7 +17,7 @@ Der Token gehört ausschließlich in das GitHub-Secret. Füge ihn nicht in den Q
 
 ## 2. Token als GitHub-Secret speichern
 
-1. Öffne direkt die [Actions-Secrets dieses Repositorys](https://github.com/1nd1v1d/Forever_Frost_Alert/settings/secrets/actions).
+1. Öffne direkt die [Actions-Secrets dieses Repositorys](https://github.com/1nd1v1d/Forever_Mage_Procs/settings/secrets/actions).
 2. Der Menüpfad ist **Einstellungen → Geheimnisse und Variablen → Aktionen** beziehungsweise **Settings → Secrets and variables → Actions**.
 3. Klicke auf **Neues Repository-Geheimnis / New repository secret**. Verwende ein **Repository secret**, keine normale Actions-Variable.
 4. Trage diese beiden Felder ein:
@@ -35,7 +35,7 @@ Der Name muss genau `CF_API_TOKEN` lauten. Der Workflow liest den Wert automatis
 
 Ein bereits veröffentlichtes Release startet nach dem Hinzufügen des Workflows oder Secrets nicht rückwirkend. Für Version 0.3.0 gibt es deshalb einen manuellen Start:
 
-1. Öffne [Actions → Publish to CurseForge](https://github.com/1nd1v1d/Forever_Frost_Alert/actions/workflows/publish-curseforge.yml).
+1. Öffne [Actions → Publish to CurseForge](https://github.com/1nd1v1d/Forever_Mage_Procs/actions/workflows/publish-curseforge.yml).
 2. Klicke auf **Workflow ausführen / Run workflow**.
 3. Wähle Branch **main** und trage bei **release_tag** den Wert `v0.3.0` ein.
 4. Lasse **Validate and test only; do not upload to CurseForge** aktiviert (`dry_run = true`).
@@ -77,7 +77,7 @@ Die allgemeine **Projektbeschreibung, das Logo und die Kategorien** werden durch
 - **Upload result is unknown**, ein Timeout oder ein Fehler beim Speichern der Quittung: Prüfe vor einem neuen Upload zuerst die CurseForge-Dateiliste. Die Datei könnte bereits angekommen sein. Der Workflow wiederholt den POST nicht automatisch.
 - **Already uploaded … skipping duplicate upload:** Für diesen Tag und Paketinhalt liegt bereits eine gültige Quittung vor; es wird keine weitere Datei angelegt.
 
-Zum Austauschen des Tokens öffnest du wieder die [Actions-Secrets](https://github.com/1nd1v1d/Forever_Frost_Alert/settings/secrets/actions) und bearbeitest **CF_API_TOKEN**. Der Wert wird nach dem Speichern nicht mehr angezeigt. Einen nicht mehr benötigten alten Token kannst du im CurseForge-Autorenportal widerrufen.
+Zum Austauschen des Tokens öffnest du wieder die [Actions-Secrets](https://github.com/1nd1v1d/Forever_Mage_Procs/settings/secrets/actions) und bearbeitest **CF_API_TOKEN**. Der Wert wird nach dem Speichern nicht mehr angezeigt. Einen nicht mehr benötigten alten Token kannst du im CurseForge-Autorenportal widerrufen.
 
 ## Sprache des Addons
 

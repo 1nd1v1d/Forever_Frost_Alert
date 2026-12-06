@@ -18,9 +18,9 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 | Main category | Buffs & Debuffs |
 | Additional categories | Mage, Combat, HUDs; use the matching options offered by the form |
 | License | MIT License — same as the repository's `LICENSE` |
-| Source | https://github.com/1nd1v1d/Forever_Frost_Alert |
-| Issues | https://github.com/1nd1v1d/Forever_Frost_Alert/issues |
-| Website | https://github.com/1nd1v1d/Forever_Frost_Alert#readme |
+| Source | https://github.com/1nd1v1d/Forever_Mage_Procs |
+| Issues | https://github.com/1nd1v1d/Forever_Mage_Procs/issues |
+| Website | https://github.com/1nd1v1d/Forever_Mage_Procs#readme |
 | Upload | `dist/ForeverMageProcs-0.5.1-forever.zip` |
 | File display name | Forever Mage Procs 0.5.1 - Forever (Beta) |
 | File type | **Beta** |

@@ -25,4 +25,4 @@
 
 **Beta status:** the new menu and per-icon containers need live-client verification. Automated Lua/API-contract tests do not replace in-game testing.
 
-[Report an issue](https://github.com/1nd1v1d/Forever_Frost_Alert/issues) with your client build, `/fiv status` output and reproduction steps.
+[Report an issue](https://github.com/1nd1v1d/Forever_Mage_Procs/issues) with your client build, `/fiv status` output and reproduction steps.

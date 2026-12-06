@@ -10,7 +10,7 @@
 
 Glowing frost wings show your **Fingers of Frost** charges: one charge lights the left wing, and two charges light both wings. Arcane mages get the same display for **Missile Barrage** in purple arcane art: both wings light up while the proc is active. Two stack icons show **Heating Up** and **Arcane Blast** with stack count and seconds left. An optional accelerating blink, or a draining icon, shows when a proc runs out. Open `/fiv` to adjust every display in a small settings window.
 
-[Download the addon](https://github.com/1nd1v1d/Forever_Frost_Alert/releases) · [Report an issue](https://github.com/1nd1v1d/Forever_Frost_Alert/issues) · [Changelog](CHANGELOG.md)
+[Download the addon](https://github.com/1nd1v1d/Forever_Mage_Procs/releases) · [Report an issue](https://github.com/1nd1v1d/Forever_Mage_Procs/issues) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -34,7 +34,7 @@ Built for **WoW Forever 1.60.1**, interface **16001**. Retail, Classic Era, TBC 
 
 ## Installation
 
-1. Download `ForeverMageProcs-0.5.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
+1. Download `ForeverMageProcs-0.5.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Mage_Procs/releases).
 2. Extract the **ForeverIcyVeins** folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Check that `AddOns/ForeverIcyVeins/ForeverIcyVeins.toc` exists.
 4. Restart WoW if the new addon folder is not detected. Enable **Forever Mage Procs** in the addon list.
@@ -66,7 +66,7 @@ Preview and setting changes are available outside combat. The settings window cl
 
 ## Troubleshooting
 
-**Preview works, but the proc does not show:** use `/fiv spell auto`, then `/reload`, and trigger Fingers of Frost. If it still fails, include your client build, `/fiv status`, any Lua error, and whether the issue happens inside or outside combat in a [bug report](https://github.com/1nd1v1d/Forever_Frost_Alert/issues/new?template=bug_report.yml).
+**Preview works, but the proc does not show:** use `/fiv spell auto`, then `/reload`, and trigger Fingers of Frost. If it still fails, include your client build, `/fiv status`, any Lua error, and whether the issue happens inside or outside combat in a [bug report](https://github.com/1nd1v1d/Forever_Mage_Procs/issues/new?template=bug_report.yml).
 
 **No preview:** confirm that the addon is enabled on a mage and that you are running the Forever client. The native `Blizzard_AuraContainer` component is provided by the game, not a separate CurseForge dependency.
 

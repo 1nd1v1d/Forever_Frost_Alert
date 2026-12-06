@@ -5,7 +5,7 @@
 ## Author: 1nd1v1d
 ## Version: 0.5.1
 ## X-License: MIT
-## X-Website: https://github.com/1nd1v1d/Forever_Frost_Alert
+## X-Website: https://github.com/1nd1v1d/Forever_Mage_Procs
 ## Dependencies: Blizzard_AuraContainer, Blizzard_UIPanelTemplates
 ## SavedVariablesPerCharacter: ForeverIcyVeinsDB
 
