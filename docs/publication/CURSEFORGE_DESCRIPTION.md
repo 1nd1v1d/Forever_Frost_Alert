@@ -1,80 +1,57 @@
 # Forever Frost Alert
 
-**Track your Fingers of Frost charges and Missile Barrage procs at a glance.**
+**Proc alerts for frost, arcane and fire mages in WoW Forever: see Fingers of Frost charges, Missile Barrage, Heating Up and Arcane Blast stacks at a glance.**
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model. Blizzard's client code and artwork are separate from this project's generated code.
 
-Forever Frost Alert gives your mage a clear, Retail-style visual cue for **Fingers of Frost** in **World of Warcraft: Forever**. Glowing frost wings show how many charges remain. Open **`/fiv`** to adjust transparency, size and position, and choose how the buff's remaining time is shown: blinking before expiry, or the icon draining over the whole duration.
+## What you see
 
-## Charge display
+| Display | Spec | How it looks |
+| --- | --- | --- |
+| **Fingers of Frost** | Frost | Blue frost wings: left wing at one charge, both wings at two |
+| **Missile Barrage** | Arcane | Purple Arcane Missiles wings; both light up while the proc is active |
+| **Heating Up** | Fire | Spell icon with stack count and seconds left |
+| **Arcane Blast** | Arcane | Spell icon with stack count and seconds left |
 
-| Fingers of Frost charges | Visible wings |
-| --- | --- |
-| No active buff | Neither wing |
-| One charge | Left wing |
-| Two charges | Left and right wings |
+The wings use Blizzard's own proc overlay art, so they look like the Retail spell alerts. Spending a frost charge removes the right wing first; the left wing stays until the last charge is used or the buff expires.
 
-When you spend a charge, the right wing disappears first. The left wing stays until you spend the last charge or the buff expires.
+## Know when a proc runs out
 
-## Arcane: Missile Barrage
+Choose how the wings show the remaining time:
 
-Arcane mages get the same alert for **Missile Barrage** (buff IDs 400589 and 1326083), drawn in Blizzard's purple **Arcane Missiles** overlay art. The proc does not stack, so both wings light up together while it is active. Blinking, draining, spacing, size, transparency and position work exactly as for Fingers of Frost. Pick **Missile Barrage** in `/fiv` and click **Preview**, or type `/fiv test arcane`.
+- **Blinking (default):** steady while more than five seconds remain, then blinking faster and faster, from about one to four flashes per second. A refreshed proc becomes steady again.
+- **Draining:** the wing empties from top to bottom over the full 15 seconds, like a loading bar running out.
+- **Steady:** no timer effect, only the charges.
 
-## Stack icons: Heating Up and Arcane Blast
+## Easy settings menu
 
-Two small icons show the spell icon, current stack count and seconds left for **Heating Up** and **Arcane Blast**. Each has its own size and position: pick it in `/fiv`, adjust it with the sliders and click **Preview** (or use `/fiv test heatingup` / `/fiv test arcaneblast`).
+Type **`/fiv`** outside combat. The movable window has:
 
-## Expiry warning
+- **Transparency** for all displays at the top (0% fully visible, 100% invisible).
+- One tab each for **Wings**, **Heating Up** and **Arcane Blast**, with its own **size** and **horizontal/vertical position**.
+- On the wings tab: **spacing between the two wings** (for example, one wing on each side of the cooldown manager), **blinking** and **draining**.
+- **Preview** shows the selected display for five seconds with your current settings; **Reset** restores the defaults.
 
-With blinking enabled, the wings remain steady while more than five seconds remain. During the **last five seconds**, the visible wings begin blinking, accelerating from approximately **one to four flashes per second** as time runs out.
+Changes are saved immediately per character. The menu closes when combat starts. Updating keeps your existing settings.
 
-The warning follows the buff's actual remaining duration. If a new proc refreshes the buff to more than five seconds, the wings become steady again. Consuming the buff or letting it expire clears the alert.
+The menu and chat messages follow your client's language: **German** on `deDE`, **English** on every other client.
 
-**Prefer a draining icon?** Check **Icon drains over the whole duration** in `/fiv` (or use `/fiv drain on`). Instead of blinking, each frost icon empties step by step from top to bottom over the buff's full 15 seconds, like a loading bar running out. It replaces blinking while enabled, and the preview shows the effect in five seconds.
+## Good to know
 
-**Prefer a steady display?** Open `/fiv` and uncheck **Blink during the last 5 seconds**. The wings will still show your remaining charges, without blinking. The preference is saved per character.
-
-## Settings menu
-
-Type **`/fiv`** or **`/fiv options`** outside combat to open the movable settings window:
-
-- Enable or disable the expiry blink, or switch to the draining icon.
-- Set **transparency from 0% to 100%**: 0% is fully visible, 100% is invisible.
-- Pick the **Wings**, **Heating Up** or **Arcane Blast** tab, then adjust its size and horizontal/vertical position with sliders. For the wings you also set the **spacing between the two charges**, for example to place one charge on each side of the built-in cooldown manager.
-- Preview your current settings or restore defaults.
-
-Changes are saved immediately per character. The menu closes when combat starts. Existing layout settings are preserved on update; blinking remains enabled by default and draining is off until you turn it on.
-
-## Automatic language selection
-
-The settings menu and chat messages automatically follow your **WoW client's language**:
-
-- **German** on German clients (`deDE`).
-- **English** on English clients (`enUS` / `enGB`).
-- **English fallback** for other client languages.
-
-No language setting is needed in the addon. The slash commands remain the same in every language.
-
-## What it does
-
-- Includes an in-game menu for blinking or draining, transparency, size, position and charge spacing.
-- Saves your settings per character.
-- Includes a five-second preview that demonstrates two charges, then one, using your current display and blink settings. The preview ends when combat begins.
-- Allows mouse clicks through the display.
-- Works as a standalone addon, with no aura framework or other separately installed addon required.
-- Automatically uses German or English for the menu and chat messages, based on the client language.
+- Standalone: no WeakAuras or other addon required.
+- Mouse clicks pass through every display.
+- Heating Up and Arcane Blast are placed relative to the wings, so moving the wings moves everything together.
+- No rotation helper, no numeric timer on the wings.
 
 ## Compatibility
 
 **WoW Forever 1.60.1 only — interface 16001.**
 
-This addon tracks the **Fingers of Frost proc and its remaining charges** on your mage. The wings indicate charges, with an optional expiry warning. There is no timer, numeric counter or rotation helper.
+**Public beta:** please report problems with your exact client build and the output of `/fiv status`.
 
-**Public beta:** the settings window, charge spacing, draining icon and native display changes still need live-client verification. Please report problems with your exact client build and the output of `/fiv status`.
+## Installation
 
-## Getting started
-
-Install the Forever file, enable **Forever Frost Alert** and log in on your mage. Type `/fiv` outside combat to open settings, then click **Preview**.
+Install the Forever file, enable **Forever Frost Alert**, log in on your mage, type `/fiv` and click **Preview**.
 
 For manual installation, extract the **ForeverIcyVeins** folder into:
 
@@ -82,7 +59,7 @@ For manual installation, extract the **ForeverIcyVeins** folder into:
 World of Warcraft/_forever_/Interface/AddOns/
 ```
 
-The folder keeps its original name for compatibility. Do not rename it. Restart WoW if a newly installed folder is not detected; use `/reload` when updating an existing installation.
+Keep the folder name as it is. Restart WoW if a new folder is not detected; use `/reload` after an update.
 
 ## Commands
 
@@ -90,22 +67,19 @@ The folder keeps its original name for compatibility. Do not rename it. Restart 
 | --- | --- |
 | `/fiv` or `/fiv options` | Open settings |
 | `/fiv help` | Show command help |
-| `/fiv test` | Preview two charges, then one, using your current settings |
-| `/fiv test arcane` | Preview the Missile Barrage wings |
-| `/fiv test heatingup` / `/fiv test arcaneblast` | Preview the Heating Up / Arcane Blast stack icon |
-| `/fiv blink off` / `/fiv blink on` | Disable / enable the expiry blink |
-| `/fiv drain on` / `/fiv drain off` | Enable / disable the draining icon (replaces blinking) |
-| `/fiv gap 200` | Change the spacing between the two charges; range 0–600, default 145 |
-| `/fiv scale 1.2` | Change the wings' size; range 0.5–2. `/fiv scale heatingup 1.5` / `/fiv scale arcaneblast 1.5` resizes a stack icon |
-| `/fiv alpha 0.8` | Change opacity; range 0–1 |
-| `/fiv pos 0 -50` | Move the wings relative to screen center; positive X moves right, positive Y moves up |
-| `/fiv pos heatingup 0 80` | Move a stack icon (`heatingup` or `arcaneblast`) relative to the wings' center |
+| `/fiv test` | Preview the frost wings (two charges, then one) |
+| `/fiv test arcane` / `heatingup` / `arcaneblast` | Preview Missile Barrage / Heating Up / Arcane Blast |
+| `/fiv blink on` / `off` | Enable / disable the expiry blink |
+| `/fiv drain on` / `off` | Enable / disable draining (replaces blinking) |
+| `/fiv gap 200` | Spacing between the wings; 0–600, default 145 |
+| `/fiv scale 1.2` | Wing size, 0.5–2; `/fiv scale heatingup 1.5` or `arcaneblast` resizes an icon |
+| `/fiv alpha 0.8` | Opacity, 0–1 |
+| `/fiv pos 0 -50` | Move the wings from screen center (positive X right, positive Y up) |
+| `/fiv pos heatingup 0 80` | Move an icon (`heatingup` or `arcaneblast`) relative to the wings |
 | `/fiv reset` | Restore defaults |
-| `/fiv status` | Show the installed version and settings |
+| `/fiv status` | Show version and settings |
 
-Change settings outside combat. The default layout is centered, at scale 1 and opacity 0.9.
-
-If preview works but the proc does not appear, use `/fiv spell auto` to restore the default Fingers of Frost buff ID (400670), then `/reload`. The advanced `/fiv spell ID` command is available for troubleshooting a different client buff ID.
+If the preview works but Fingers of Frost never appears, type `/fiv spell auto` and `/reload` to restore the default buff ID (400670). `/fiv spell ID` is available for troubleshooting a different client buff ID.
 
 ## Support and source
 
