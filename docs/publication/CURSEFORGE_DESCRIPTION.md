@@ -29,10 +29,9 @@ Choose how the wings show the remaining time:
 
 Type **`/fiv`** outside combat. The movable window has:
 
-- **Transparency** for all displays at the top (0% fully visible, 100% invisible).
-- One tab each for **Wings**, **Heating Up** and **Arcane Blast**, with its own **size** and **horizontal/vertical position**.
+- One tab each for **Wings**, **Heating Up** and **Arcane Blast**, with a checkbox to **show or hide** that display and its own **transparency** (0% fully visible, 100% invisible), **size** and **horizontal/vertical position**.
 - On the wings tab: **spacing between the two wings** (for example, one wing on each side of the cooldown manager), **blinking** and **draining**.
-- **Preview** shows the selected display for five seconds with your current settings; **Reset** restores the defaults.
+- **Preview** shows all enabled displays together for five seconds with your current settings, so you see the whole layout; **Reset** restores the defaults.
 
 Changes are saved immediately per character. The menu closes when combat starts. Updating keeps your existing settings.
 
@@ -42,7 +41,7 @@ The menu and chat messages follow your client's language: **German** on `deDE`, 
 
 - Standalone: no WeakAuras or other addon required.
 - Mouse clicks pass through every display.
-- Heating Up and Arcane Blast are placed relative to the wings, so moving the wings moves everything together.
+- Heating Up and Arcane Blast are placed relative to the wings, so moving or resizing the wings moves everything together. Transparency is set per display.
 - No rotation helper, no numeric timer on the wings.
 
 ## Compatibility
@@ -75,7 +74,7 @@ Keep the folder name as it is. Restart WoW if a new folder is not detected; use 
 | `/fiv drain on` / `off` | Enable / disable draining (replaces blinking) |
 | `/fiv gap 200` | Spacing between the wings; 0–600, default 145 |
 | `/fiv scale 1.2` | Wing size, 0.5–2; `/fiv scale heatingup 1.5` or `arcaneblast` resizes an icon |
-| `/fiv alpha 0.8` | Opacity, 0–1 |
+| `/fiv alpha 0.8` | Wing opacity, 0–1; `/fiv alpha heatingup 0.5` or `arcaneblast` sets an icon's opacity |
 | `/fiv pos 0 -50` | Move the wings from screen center (positive X right, positive Y up) |
 | `/fiv pos heatingup 0 80` | Move an icon (`heatingup` or `arcaneblast`) relative to the wings |
 | `/fiv reset` | Restore defaults |

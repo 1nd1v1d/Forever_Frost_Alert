@@ -5,7 +5,10 @@ All project-specific source code was generated exclusively by AI, following the 
 ## 0.5.1 - 2026-12-06
 
 - Renamed from **Forever Frost Alert** to **Forever Mage Procs**, since it now covers frost, arcane and fire. The addon folder stays `ForeverIcyVeins`, so settings carry over.
-- Clearer settings window: transparency for all displays sits at the top, followed by one tab each for **Wings** (Fingers of Frost and Missile Barrage), **Heating Up** and **Arcane Blast**. Each tab has its own size and horizontal/vertical position plus a short explanation; charge spacing, blinking and draining only show on the wings tab.
+- Clearer settings window: one tab each for **Wings** (Fingers of Frost and Missile Barrage), **Heating Up** and **Arcane Blast**. Each tab has its own transparency, size and horizontal/vertical position plus a short explanation; charge spacing, blinking and draining only show on the wings tab.
+- **Preview** in the settings window now shows the wings, Heating Up and Arcane Blast together, so you see the whole layout. `/fiv test <name>` still previews one display.
+- Each display can be switched off with the **Show this display** checkbox on its tab: wings, Heating Up and Arcane Blast. Hidden displays are skipped in the preview too.
+- **Heating Up** and **Arcane Blast** now have their own transparency, in the menu or with `/fiv alpha heatingup 0.5` / `/fiv alpha arcaneblast 0.5`. They start with the transparency you set before. Each icon now runs in its own native aura container.
 - **Heating Up** and **Arcane Blast** stack icons can now be resized (50–200%), in the menu or with `/fiv scale heatingup 1.5` / `/fiv scale arcaneblast 1.5`.
 
 ## 0.5.0 - 2026-12-05

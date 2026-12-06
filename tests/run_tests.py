@@ -176,7 +176,9 @@ end
 function methods:AddAuraSlot(key, filter, options)
     assert(self.kind == "AuraContainer")
     assert(filter == "HELPFUL" or (filter == "HARMFUL|PLAYER" and key == "ArcaneBlast"), "Only buffs, plus self-cast debuffs")
-    self.slots = self.slots or {}
+    -- One shared registry across containers, so tests address every slot through nativeContainer.
+    nativeSlots = nativeSlots or {}
+    self.slots = nativeSlots
     assert(not self.slots[key], "Slot keys must be unique")
     -- Blizzard ignores spell-ID filters on player debuffs, so that slot must not rely on them.
     if filter == "HELPFUL" then validateFilters(options.candidateFilters) else assert(options.candidateFilters == nil) end
@@ -190,7 +192,7 @@ function methods:AddAuraSlot(key, filter, options)
     self.slots[key] = { button = button, filters = options.candidateFilters }
     -- Shorthand fields track the frost slots, which the buff-ID override changes.
     if key:find("^FingersOfFrost") then self.slot, self.filters, self.button = key, options.candidateFilters, button end
-    nativeContainer = self
+    nativeContainer = nativeContainer or self
     return button
 end
 function methods:SetAuraSlotCandidateFilters(key, filters)
@@ -347,6 +349,13 @@ class AddonTests(unittest.TestCase):
             Command("scale heatingup 0.5"); assert(anchor.size[1] == 32 and menu.controls[2].slider.value == 50)
             Command("scale arcaneblast 9"); assert(ForeverIcyVeinsDB.ArcaneBlastScale == 2)
             Command("scale nothing 1"); assert(ForeverIcyVeinsDB.scale == 1)
+            menu.controls[1].slider:SetValue(60)
+            assert(ForeverIcyVeinsDB.HeatingUpAlpha == 0.4 and anchor.alpha[1] == 0.4 and ForeverIcyVeinsDB.alpha == 0.9)
+            assert(nativeContainer.parent.alpha[1] == 0.9, "Icon opacity must not fade the wings")
+            assert(button.parent.parent == anchor, "The icon's container must sit inside its anchor")
+            Command("alpha arcaneblast 0.3"); assert(ForeverIcyVeinsDB.ArcaneBlastAlpha == 0.3 and ForeverIcyVeinsDB.HeatingUpAlpha == 0.4)
+            Command("alpha 0.5"); assert(ForeverIcyVeinsDB.alpha == 0.5 and anchor.alpha[1] == 0.4)
+            Command("alpha nothing 1"); assert(ForeverIcyVeinsDB.alpha == 0.5)
             menu.controls[4].slider:SetValue(-300)
             menu.controls[5].slider:SetValue(40)
             assert(anchor.point[4] == -300 and anchor.point[5] == 40 and ForeverIcyVeinsDB.x == 0)
@@ -378,10 +387,7 @@ class AddonTests(unittest.TestCase):
                 lua.globals().steps = steps
                 lua.execute('''
                     Command("pos " .. name .. " 40 -60")
-                    Command("options")
-                    local menu = ForeverFrostAlertOptions
-                    menu.tabs[steps + 1]:Click()
-                    menu.preview:Click()
+                    Command("test " .. name)
                     assert(#timers == 1 and timers[1].seconds == 5 and not nativeContainer.shown[1])
                     local preview = frames[#frames]
                     assert(preview.textures[1].texture[1] == 1000000 + spell)
@@ -395,6 +401,19 @@ class AddonTests(unittest.TestCase):
                     assert(not preview.shown[1] and nativeContainer.shown[1])
                     Command("test " .. name); assert(preview.shown[1])
                 ''')
+
+    def test_menu_preview_shows_all_displays_together(self):
+        lua = client()
+        shown = lua.execute('''
+            Command("options")
+            local menu = ForeverFrostAlertOptions
+            menu.tabs[2]:Click()
+            menu.preview:Click()
+            assert(not nativeContainer.shown[1])
+            return messages[#messages]
+        ''')
+        for label in ("Eisige Finger", "Aufwaermen", "Arkanschlag"):
+            self.assertIn(label, shown)
 
     def test_preview_times_out_without_mutating_native_button(self):
         lua = client()
@@ -497,7 +516,7 @@ class AddonTests(unittest.TestCase):
         reloaded = client(saved=saved)
         reloaded.execute('''
             assert(ForeverIcyVeinsFrame.scale[1] == 1.3)
-            assert(ForeverIcyVeinsFrame.alpha[1] == 0.6)
+            assert(nativeContainer.parent.alpha[1] == 0.6)
             assert(ForeverIcyVeinsFrame.point[4] == 25)
             assert(ForeverIcyVeinsFrame.point[5] == -50)
             assert(nativeContainer.filters.includeSpellIDs[400670])
@@ -549,7 +568,7 @@ class AddonTests(unittest.TestCase):
         reloaded = client(saved=dict(lua.globals().ForeverIcyVeinsDB.items()))
         reloaded.execute('''
             assert(ForeverIcyVeinsDB.blink == false)
-            assert(ForeverIcyVeinsFrame.alpha[1] == 0)
+            assert(nativeContainer.parent.alpha[1] == 0)
             local formatter = nativeContainer.slots.FingersOfFrostLeft.button.durationBinding.formatter
             assert(formatter:FormatNumber(4.5) ~= "")
             Command("options")
@@ -570,7 +589,7 @@ class AddonTests(unittest.TestCase):
             menu.blink:Click()
             assert(ForeverIcyVeinsDB.blink == false)
             menu.controls[1].slider:SetValue(75)
-            assert(ForeverIcyVeinsDB.alpha == 0.25 and ForeverIcyVeinsFrame.alpha[1] == 0.25)
+            assert(ForeverIcyVeinsDB.alpha == 0.25 and nativeContainer.parent.alpha[1] == 0.25)
             menu.controls[2].slider:SetValue(125)
             menu.controls[4].slider:SetValue(200)
             menu.controls[5].slider:SetValue(-40)
@@ -625,6 +644,39 @@ class AddonTests(unittest.TestCase):
                     assert(ForeverIcyVeinsDB.scale == 1.5 and ForeverIcyVeinsDB.x == 25)
                 ''')
 
+    def test_each_display_can_be_hidden_with_its_checkbox(self):
+        lua = client()
+        lua.execute('''
+            local heat = nativeContainer.slots.HeatingUp.button.point[2]
+            local blast = nativeContainer.slots.ArcaneBlast.button.point[2]
+            local wings = nativeContainer.parent
+            Command("options")
+            local menu = ForeverFrostAlertOptions
+            assert(menu.display.checked == true and wings.shown[1] and heat.shown[1])
+            menu.tabs[2]:Click(); menu.display:Click()
+            assert(ForeverIcyVeinsDB.HeatingUpShown == false and not heat.shown[1])
+            assert(wings.shown[1] and blast.shown[1], "Hiding one display must leave the others")
+            menu.tabs[1]:Click(); assert(menu.display.checked == true)
+            menu.display:Click(); assert(ForeverIcyVeinsDB.WingsShown == false and not wings.shown[1] and blast.shown[1])
+            menu.preview:Click()
+            assert(nativeContainer.slots.ArcaneBlast.button.parent.shown[1] == false, "Preview hides native displays")
+            menu.tabs[2]:Click(); assert(menu.display.checked == false)
+            menu.display:Click(); assert(heat.shown[1])
+            Command("reset"); assert(wings.shown[1] and ForeverIcyVeinsDB.WingsShown == true)
+            combat = true; menu.display:Click(); assert(ForeverIcyVeinsDB.HeatingUpShown == true)
+        ''')
+        reloaded = client(saved={"HeatingUpShown": False, "ArcaneBlastShown": "bad"})
+        reloaded.execute('''
+            assert(ForeverIcyVeinsDB.HeatingUpShown == false and ForeverIcyVeinsDB.ArcaneBlastShown == true)
+            assert(not nativeContainer.slots.HeatingUp.button.point[2].shown[1])
+        ''')
+
+    def test_icons_inherit_old_shared_opacity_once(self):
+        lua = client(saved={"alpha": 0.6})
+        lua.execute('assert(ForeverIcyVeinsDB.HeatingUpAlpha == 0.6 and ForeverIcyVeinsDB.ArcaneBlastAlpha == 0.6)')
+        lua = client(saved={"alpha": 0.6, "HeatingUpAlpha": 0.2})
+        lua.execute('assert(ForeverIcyVeinsDB.HeatingUpAlpha == 0.2 and ForeverIcyVeinsDB.ArcaneBlastAlpha == 0.6)')
+
     def test_non_mage_does_not_create_an_effect(self):
         lua = client('playerClass = "WARRIOR"')
         lua.execute('assert(nativeContainer == nil and SlashCmdList.FOREVERICYVEINS == nil)')
@@ -653,10 +705,10 @@ class AddonTests(unittest.TestCase):
 
     def test_menu_uses_client_language_with_english_fallback(self):
         for locale, preview, reset, close, transparency in [
-            ("deDE", "Vorschau", "Zuruecksetzen", "Schliessen", "Transparenz aller Anzeigen: 10%"),
-            ("enUS", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
-            ("enGB", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
-            ("frFR", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
+            ("deDE", "Vorschau", "Zuruecksetzen", "Schliessen", "Transparenz: 10%"),
+            ("enUS", "Preview", "Reset", "Close", "Transparency: 10%"),
+            ("enGB", "Preview", "Reset", "Close", "Transparency: 10%"),
+            ("frFR", "Preview", "Reset", "Close", "Transparency: 10%"),
         ]:
             with self.subTest(locale=locale):
                 lua = client(f'locale = "{locale}"')

@@ -10,7 +10,7 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 | --- | --- |
 | Name | **Forever Mage Procs** |
 | Suggested slug | `forever-frost-alert` — subject to availability |
-| Summary | Code generated exclusively by AI. Fingers of Frost charge wings for WoW Forever, with optional blinking and settings for transparency, size and position. |
+| Summary | Code generated exclusively by AI. Fingers of Frost and Missile Barrage proc wings plus Heating Up and Arcane Blast stack icons for WoW Forever, with expiry blinking or draining and an easy settings menu. |
 | Logo | `assets/branding/icon.png` — original square PNG, 1254 × 1254 pixels |
 | Description | Paste `docs/publication/CURSEFORGE_DESCRIPTION.md` in Markdown mode |
 | Game | World of Warcraft |
@@ -58,6 +58,9 @@ The initial Beta deliberately does not claim full live validation. CurseForge's 
 - Open `/fiv`, disable blinking and verify the charge wings remain steady in the last five seconds.
 - Move the transparency slider, including both endpoints, and verify the menu remains visible even when the wings are fully transparent.
 - Confirm that the blink preference and transparency survive relogging; check Preview and Reset.
+- Trigger **Heating Up** and **Arcane Blast**; verify each icon appears with stack count and seconds left.
+- Uncheck **Show this display** on each tab; verify only that display disappears, also for a real proc, and returns when checked again.
+- On the Heating Up and Arcane Blast tabs, change transparency and size; verify only that icon changes, and that **Preview** shows the wings and both icons together.
 
 The new menu and native binding changes are not yet verified in the live client. The logo is branding only. A real in-game screenshot of the effect would be a useful optional gallery image; label a `/fiv test` capture as a preview. No gameplay screenshot is supplied or fabricated.
 
