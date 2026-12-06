@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/branding/icon.png" width="180" alt="Forever Frost Alert frost emblem">
+  <img src="assets/branding/icon.png" width="180" alt="Forever Mage Procs frost emblem">
 </p>
 
-# Forever Frost Alert
+# Forever Mage Procs
 
 **A focused Fingers of Frost and Missile Barrage proc alert for World of Warcraft: Forever.**
 
@@ -33,10 +33,10 @@ Built for **WoW Forever 1.60.1**, interface **16001**. Retail, Classic Era, TBC 
 
 ## Installation
 
-1. Download `ForeverFrostAlert-0.5.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
+1. Download `ForeverMageProcs-0.5.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
 2. Extract the **ForeverIcyVeins** folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Check that `AddOns/ForeverIcyVeins/ForeverIcyVeins.toc` exists.
-4. Restart WoW if the new addon folder is not detected. Enable **Forever Frost Alert** in the addon list.
+4. Restart WoW if the new addon folder is not detected. Enable **Forever Mage Procs** in the addon list.
 5. On a mage, type `/fiv` outside combat to open settings. Use **Preview** to see your current settings.
 
 The folder keeps its original internal name for compatibility with earlier versions. Do not rename it. Existing settings and the `/fiv` command are preserved. Use the packaged release ZIP rather than GitHub's automatically generated source archive.

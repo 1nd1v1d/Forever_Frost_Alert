@@ -679,7 +679,7 @@ class AddonTests(unittest.TestCase):
     def test_release_contains_only_installable_addon(self):
         toc = ROOT / "ForeverIcyVeins/ForeverIcyVeins.toc"
         version = re.search(r"^## Version: (\S+)$", toc.read_text(), re.MULTILINE).group(1)
-        archive_path = ROOT / "dist" / f"ForeverFrostAlert-{version}-forever.zip"
+        archive_path = ROOT / "dist" / f"ForeverMageProcs-{version}-forever.zip"
         if not archive_path.exists():
             self.skipTest("Build the release ZIP to validate packaging")
         with zipfile.ZipFile(archive_path) as archive:

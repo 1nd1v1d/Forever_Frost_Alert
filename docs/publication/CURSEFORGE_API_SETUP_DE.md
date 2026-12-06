@@ -2,15 +2,15 @@
 
 Der projektspezifische Quellcode wurde ausschließlich durch KI nach den Vorgaben des Maintainers generiert. Die [Transparenzdokumentation](AI_TRANSPARENCY.md) hält Herkunft und rechtliche Einordnung fest. Dieser Hinweis gehört auch in künftige öffentliche Projekt- und Release-Beschreibungen.
 
-Der GitHub-Workflow **Publish to CurseForge** baut und testet die Version eines veröffentlichten GitHub-Releases und lädt das Addon anschließend zu [Forever Frost Alert auf CurseForge](https://www.curseforge.com/wow/addons/forever-frost-alert) hoch. Projekt-ID und WoW-Version sind bereits hinterlegt: **1796931**, **Forever 1.60.1**.
+Der GitHub-Workflow **Publish to CurseForge** baut und testet die Version eines veröffentlichten GitHub-Releases und lädt das Addon anschließend zu [Forever Mage Procs auf CurseForge](https://www.curseforge.com/wow/addons/forever-frost-alert) hoch. Projekt-ID und WoW-Version sind bereits hinterlegt: **1796931**, **Forever 1.60.1**.
 
 Du musst einmalig deinen persönlichen **CurseForge-Autoren-API-Token** als GitHub-Secret speichern. Ein Schlüssel für die separate CurseForge Core API ist hierfür nicht geeignet.
 
 ## 1. Token bei CurseForge erzeugen
 
-1. Melde dich im [CurseForge-Autorenportal](https://authors.curseforge.com/) mit dem Account an, der Forever Frost Alert verwalten darf.
+1. Melde dich im [CurseForge-Autorenportal](https://authors.curseforge.com/) mit dem Account an, der Forever Mage Procs verwalten darf.
 2. Öffne **API Tokens**. Den direkten Link findest du auch unter **Generate a Token** in der [offiziellen Upload-API-Anleitung](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api#Generate-a-Token).
-3. Erzeuge einen neuen Token, beispielsweise mit dem Namen **Forever Frost Alert GitHub**.
+3. Erzeuge einen neuen Token, beispielsweise mit dem Namen **Forever Mage Procs GitHub**.
 4. Kopiere den erzeugten Token für den nächsten Schritt.
 
 Der Token gehört ausschließlich in das GitHub-Secret. Füge ihn nicht in den Quellcode, eine Anleitung, ein Issue oder einen Chat ein.

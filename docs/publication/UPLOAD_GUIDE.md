@@ -8,7 +8,7 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 
 | Field or action | File / value |
 | --- | --- |
-| Name | **Forever Frost Alert** |
+| Name | **Forever Mage Procs** |
 | Suggested slug | `forever-frost-alert` — subject to availability |
 | Summary | Code generated exclusively by AI. Fingers of Frost charge wings for WoW Forever, with optional blinking and settings for transparency, size and position. |
 | Logo | `assets/branding/icon.png` — original square PNG, 1254 × 1254 pixels |
@@ -21,8 +21,8 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 | Source | https://github.com/1nd1v1d/Forever_Frost_Alert |
 | Issues | https://github.com/1nd1v1d/Forever_Frost_Alert/issues |
 | Website | https://github.com/1nd1v1d/Forever_Frost_Alert#readme |
-| Upload | `dist/ForeverFrostAlert-0.5.1-forever.zip` |
-| File display name | Forever Frost Alert 0.5.1 - Forever (Beta) |
+| Upload | `dist/ForeverMageProcs-0.5.1-forever.zip` |
+| File display name | Forever Mage Procs 0.5.1 - Forever (Beta) |
 | File type | **Beta** |
 | Flavor / supported version | **Forever / 1.60.1** only |
 | Changelog | Paste `docs/publication/RELEASE_NOTES.md` |
@@ -30,11 +30,11 @@ The GitHub repository and CurseForge project are public. GitHub release uploads 
 
 `Blizzard_AuraContainer` and `Blizzard_UIPanelTemplates` are game components and must not be added as CurseForge project dependencies. The ZIP contains the `ForeverIcyVeins` folder with the TOC, Lua source, license and notices. Do not upload GitHub's source ZIP, the publication kit or a backup folder as the addon download.
 
-The existing CurseForge project is [Forever Frost Alert](https://www.curseforge.com/wow/addons/forever-frost-alert), project ID **1796931**. Upload this update to that project and replace its description with the prepared text; a second project is not needed.
+The existing CurseForge project is [Forever Mage Procs](https://www.curseforge.com/wow/addons/forever-frost-alert), project ID **1796931**. Upload this update to that project and replace its description with the prepared text; a second project is not needed.
 
 ## Update the existing project manually
 
-1. Sign into the [CurseForge author portal](https://authors.curseforge.com/) and open the existing **Forever Frost Alert** project, ID **1796931**.
+1. Sign into the [CurseForge author portal](https://authors.curseforge.com/) and open the existing **Forever Mage Procs** project, ID **1796931**.
 2. Check the project fields above.
 3. Upload the original PNG logo if needed. Paste the English project description and choose MIT License.
 4. Enable comments, leave Experimental off, and allow third-party distribution if you want other addon managers to access the file. These are recommended preferences, not mandatory fields.

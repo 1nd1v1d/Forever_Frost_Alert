@@ -1,6 +1,8 @@
-# Forever Frost Alert
+# Forever Mage Procs
 
 **Proc alerts for frost, arcane and fire mages in WoW Forever: see Fingers of Frost charges, Missile Barrage, Heating Up and Arcane Blast stacks at a glance.**
+
+*Formerly **Forever Frost Alert**. Same addon, same settings: existing installations keep updating and keep their layout.*
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model. Blizzard's client code and artwork are separate from this project's generated code.
 
@@ -51,7 +53,7 @@ The menu and chat messages follow your client's language: **German** on `deDE`, 
 
 ## Installation
 
-Install the Forever file, enable **Forever Frost Alert**, log in on your mage, type `/fiv` and click **Preview**.
+Install the Forever file, enable **Forever Mage Procs**, log in on your mage, type `/fiv` and click **Preview**.
 
 For manual installation, extract the **ForeverIcyVeins** folder into:
 

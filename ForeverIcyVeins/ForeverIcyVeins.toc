@@ -1,7 +1,7 @@
 ## Interface: 16001
-## Title: Forever Frost Alert
-## Notes: Fingers of Frost charge wings and arcane Missile Barrage wings with optional expiry blinking. Code generated exclusively by AI. WoW Forever only.
-## Notes-deDE: Fluegel fuer Eisige-Finger-Aufladungen und arkane Geschosssalve mit optionalem Blinken. Code ausschliesslich KI-generiert.
+## Title: Forever Mage Procs
+## Notes: Mage proc alerts: Fingers of Frost and Missile Barrage wings, Heating Up and Arcane Blast stack icons. Formerly Forever Frost Alert. Code generated exclusively by AI. WoW Forever only.
+## Notes-deDE: Magier-Procs: Fluegel fuer Eisige Finger und Geschosssalve, Stapelsymbole fuer Aufwaermen und Arkanschlag. Frueher Forever Frost Alert. Code ausschliesslich KI-generiert.
 ## Author: 1nd1v1d
 ## Version: 0.5.1
 ## X-License: MIT

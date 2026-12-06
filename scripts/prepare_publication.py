@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
 metadata = json.loads((root / "docs/publication/project-metadata.json").read_text())
-destination = root / "dist" / f"ForeverFrostAlert-{metadata['version']}-publication-kit.zip"
+destination = root / "dist" / f"ForeverMageProcs-{metadata['version']}-publication-kit.zip"
 files = [
     root / metadata["uploadFile"],
     root / metadata["checksumFile"],

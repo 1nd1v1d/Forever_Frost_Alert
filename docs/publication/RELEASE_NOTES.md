@@ -1,8 +1,8 @@
-# Forever Frost Alert 0.5.1 — Beta
+# Forever Mage Procs 0.5.1 — Beta
 
 **AI disclosure: All project-specific source code was generated exclusively by AI, following the maintainer's instructions.** Documentation and the project icon were also AI-generated. The addon itself does not run an AI model.
 
-This update simplifies the settings window: one tab each for **Wings**, **Heating Up** and **Arcane Blast**, each with its own size and position. Charge spacing, blinking and draining only show on the wings tab; transparency applies to all displays. The **Heating Up** and **Arcane Blast** stack icons can now be resized, also with `/fiv scale heatingup 1.5` or `/fiv scale arcaneblast 1.5`. Version 0.5.0 added arcane **Missile Barrage** wings and the two stack icons. Existing settings are preserved.
+**Forever Frost Alert is now Forever Mage Procs**: same addon and folder, your settings carry over. This update also simplifies the settings window: one tab each for **Wings**, **Heating Up** and **Arcane Blast**, each with its own size and position. Charge spacing, blinking and draining only show on the wings tab; transparency applies to all displays. The **Heating Up** and **Arcane Blast** stack icons can now be resized, also with `/fiv scale heatingup 1.5` or `/fiv scale arcaneblast 1.5`. Version 0.5.0 added arcane **Missile Barrage** wings and the two stack icons. Existing settings are preserved.
 
 A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever.
 
@@ -24,9 +24,9 @@ A settings menu and an optional expiry blink for Fingers of Frost on WoW Forever
 - No separately installed addon dependencies.
 - Includes the MIT license and asset notices.
 
-**Compatibility:** WoW Forever 1.60.1, interface 16001. Extract the `ForeverIcyVeins` folder into `_forever_/Interface/AddOns/` and enable **Forever Frost Alert**. Updating an existing installation preserves its settings; use `/reload` after updating.
+**Compatibility:** WoW Forever 1.60.1, interface 16001. Extract the `ForeverIcyVeins` folder into `_forever_/Interface/AddOns/` and enable **Forever Mage Procs**. Updating an existing installation preserves its settings; use `/reload` after updating.
 
-**Download:** `ForeverFrostAlert-0.5.1-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
+**Download:** `ForeverMageProcs-0.5.1-forever.zip` is the installable addon. The `.sha256` file is its checksum. GitHub's automatic source archives are for development.
 
 **Beta status:** the menu and native binding changes need live-client verification. Automated Lua/API-contract tests do not replace in-game testing. Charges are shown by the wings, with no numeric counter or timer.
 

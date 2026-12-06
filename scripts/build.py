@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 root = Path(__file__).resolve().parents[1]
 toc = root / "ForeverIcyVeins" / "ForeverIcyVeins.toc"
 version = re.search(r"^## Version: (\S+)$", toc.read_text(), re.MULTILINE).group(1)
-destination = root / "dist" / f"ForeverFrostAlert-{version}-forever.zip"
+destination = root / "dist" / f"ForeverMageProcs-{version}-forever.zip"
 destination.parent.mkdir(exist_ok=True)
 with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
     files = {

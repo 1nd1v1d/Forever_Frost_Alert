@@ -109,7 +109,7 @@ local nativeWings = {}
 local previewGeneration = 0
 
 local function Say(message)
-    print("|cff80dfffForever Frost Alert:|r " .. message)
+    print("|cff80dfffForever Mage Procs:|r " .. message)
 end
 
 local function Number(value, fallback, minimum, maximum)
@@ -336,7 +336,7 @@ local function OpenOptions()
         panel:RegisterForDrag("LeftButton")
         panel:SetScript("OnDragStart", panel.StartMoving)
         panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-        panel.TitleText:SetText("Forever Frost Alert")
+        panel.TitleText:SetText("Forever Mage Procs")
         table.insert(UISpecialFrames, "ForeverFrostAlertOptions")
 
         panel.element = 1
