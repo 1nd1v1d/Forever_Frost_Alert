@@ -18,7 +18,7 @@ Glowing frost wings show your **Fingers of Frost** charges: one charge lights th
 - Shows the left wing for one charge and adds the right wing for the second charge.
 - Optional blinking at five seconds remaining, accelerating from about 1 to 4 flashes per second; enabled by default.
 - Uses a native Blizzard aura container to control visibility.
-- Settings window with a blink checkbox, 0–100% transparency, size and position sliders; saved per character.
+- Settings window with a blink checkbox, 0–100% transparency and an element picker (wings, Heating Up, Arcane Blast) for size and position; saved per character.
 - Five-second preview of every element (`/fiv test [arcane|heatingup|arcaneblast]`, or pick it in `/fiv`) that ends automatically when combat starts.
 - Click-through display with no additional addon dependencies.
 - Menu and chat automatically use the WoW client's language: German or English, with English as the fallback for other languages.
@@ -33,7 +33,7 @@ Built for **WoW Forever 1.60.1**, interface **16001**. Retail, Classic Era, TBC 
 
 ## Installation
 
-1. Download `ForeverFrostAlert-0.5.0-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
+1. Download `ForeverFrostAlert-0.5.1-forever.zip` from [Releases](https://github.com/1nd1v1d/Forever_Frost_Alert/releases).
 2. Extract the **ForeverIcyVeins** folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Check that `AddOns/ForeverIcyVeins/ForeverIcyVeins.toc` exists.
 4. Restart WoW if the new addon folder is not detected. Enable **Forever Frost Alert** in the addon list.
@@ -49,7 +49,7 @@ The folder keeps its original internal name for compatibility with earlier versi
 | `/fiv help` | Show command help |
 | `/fiv test` | Preview your settings for five seconds, starting with two charges and then showing one |
 | `/fiv blink off` or `/fiv blink on` | Disable or enable the expiry blink |
-| `/fiv scale 1.2` | Set scale, from 0.5 to 2; default 1 |
+| `/fiv scale 1.2` | Set scale, from 0.5 to 2; default 1. `/fiv scale heatingup 1.5` or `/fiv scale arcaneblast 1.5` resizes a stack icon |
 | `/fiv alpha 0.8` | Set opacity, from 0 (invisible) to 1 (opaque); default 0.9 |
 | `/fiv pos 0 -50` | Move the alert relative to screen center; positive X is right, positive Y is up |
 | `/fiv reset` | Restore the default layout and buff ID |

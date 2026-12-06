@@ -22,7 +22,7 @@ Arcane mages get the same alert for **Missile Barrage** (buff IDs 400589 and 132
 
 ## Stack icons: Heating Up and Arcane Blast
 
-Two small icons show the spell icon, current stack count and seconds left for **Heating Up** and **Arcane Blast**. Each has its own position: pick it in `/fiv`, move it with the sliders and click **Preview** (or use `/fiv test heatingup` / `/fiv test arcaneblast`).
+Two small icons show the spell icon, current stack count and seconds left for **Heating Up** and **Arcane Blast**. Each has its own size and position: pick it in `/fiv`, adjust it with the sliders and click **Preview** (or use `/fiv test heatingup` / `/fiv test arcaneblast`).
 
 ## Expiry warning
 
@@ -40,7 +40,7 @@ Type **`/fiv`** or **`/fiv options`** outside combat to open the movable setting
 
 - Enable or disable the expiry blink, or switch to the draining icon.
 - Set **transparency from 0% to 100%**: 0% is fully visible, 100% is invisible.
-- Adjust size, horizontal/vertical position and the **spacing between the two charges** with sliders, for example to place one charge on each side of the built-in cooldown manager.
+- Pick the **Wings**, **Heating Up** or **Arcane Blast** tab, then adjust its size and horizontal/vertical position with sliders. For the wings you also set the **spacing between the two charges**, for example to place one charge on each side of the built-in cooldown manager.
 - Preview your current settings or restore defaults.
 
 Changes are saved immediately per character. The menu closes when combat starts. Existing layout settings are preserved on update; blinking remains enabled by default and draining is off until you turn it on.
@@ -96,7 +96,7 @@ The folder keeps its original name for compatibility. Do not rename it. Restart 
 | `/fiv blink off` / `/fiv blink on` | Disable / enable the expiry blink |
 | `/fiv drain on` / `/fiv drain off` | Enable / disable the draining icon (replaces blinking) |
 | `/fiv gap 200` | Change the spacing between the two charges; range 0–600, default 145 |
-| `/fiv scale 1.2` | Change size; range 0.5–2 |
+| `/fiv scale 1.2` | Change the wings' size; range 0.5–2. `/fiv scale heatingup 1.5` / `/fiv scale arcaneblast 1.5` resizes a stack icon |
 | `/fiv alpha 0.8` | Change opacity; range 0–1 |
 | `/fiv pos 0 -50` | Move the wings relative to screen center; positive X moves right, positive Y moves up |
 | `/fiv pos heatingup 0 80` | Move a stack icon (`heatingup` or `arcaneblast`) relative to the wings' center |

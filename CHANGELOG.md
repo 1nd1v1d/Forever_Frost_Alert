@@ -2,6 +2,11 @@
 
 All project-specific source code was generated exclusively by AI, following the maintainer's instructions.
 
+## 0.5.1 - 2026-12-05
+
+- Clearer settings window: transparency for all displays sits at the top, followed by one tab each for **Wings** (Fingers of Frost and Missile Barrage), **Heating Up** and **Arcane Blast**. Each tab has its own size and horizontal/vertical position plus a short explanation; charge spacing, blinking and draining only show on the wings tab.
+- **Heating Up** and **Arcane Blast** stack icons can now be resized (50–200%), in the menu or with `/fiv scale heatingup 1.5` / `/fiv scale arcaneblast 1.5`.
+
 ## 0.5.0 - 2026-12-05
 
 - Adds arcane support: the **Missile Barrage** proc (buff IDs 400589 and 1326083) now shows both wings in Blizzard's purple Arcane Missiles overlay art. It does not stack, so both wings light up together; blinking, drain mode, spacing and all layout settings apply as for Fingers of Frost.

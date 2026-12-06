@@ -123,6 +123,8 @@ function methods:Show()
     if self.scripts and self.scripts.OnShow then self.scripts.OnShow(self) end
 end
 function methods:Hide() write(self, "shown", false) end
+function methods:SetShown(value) write(self, "shown", value) end
+function methods:SetEnabled(value) self.enabled = value end
 function methods:CreateTexture(_, layer)
     assert(not self.restricted, "Creating a texture after native initialization")
     local texture = setmetatable({ layer = layer }, { __index = methods })
@@ -334,8 +336,17 @@ class AddonTests(unittest.TestCase):
             Command("pos nothing 1 1"); assert(ForeverIcyVeinsDB.HeatingUpX == 120)
             Command("options")
             local menu = ForeverFrostAlertOptions
-            menu.next:Click(); menu.next:Click()
-            assert(menu.controls[4].slider.value == 120)
+            assert(menu.tabs[1].enabled == false and menu.drain.shown[1])
+            menu.tabs[2]:Click()
+            assert(menu.controls[4].slider.value == 120 and not menu.controls[3].slider.shown[1])
+            assert(menu.tabs[1].enabled and menu.tabs[2].enabled == false)
+            assert(not menu.blink.shown[1] and not menu.drain.shown[1], "Blink options belong to the wings tab")
+            menu.controls[2].slider:SetValue(150)
+            assert(ForeverIcyVeinsDB.HeatingUpScale == 1.5 and ForeverIcyVeinsDB.scale == 1)
+            assert(anchor.size[1] == 96 and anchor.size[2] == 96)
+            Command("scale heatingup 0.5"); assert(anchor.size[1] == 32 and menu.controls[2].slider.value == 50)
+            Command("scale arcaneblast 9"); assert(ForeverIcyVeinsDB.ArcaneBlastScale == 2)
+            Command("scale nothing 1"); assert(ForeverIcyVeinsDB.scale == 1)
             menu.controls[4].slider:SetValue(-300)
             menu.controls[5].slider:SetValue(40)
             assert(anchor.point[4] == -300 and anchor.point[5] == 40 and ForeverIcyVeinsDB.x == 0)
@@ -360,7 +371,7 @@ class AddonTests(unittest.TestCase):
         ''')
 
     def test_stack_icon_previews_follow_their_position(self):
-        for name, spell, max_stacks, steps in (("heatingup", 400625, 3, 2), ("arcaneblast", 400573, 4, 3)):
+        for name, spell, max_stacks, steps in (("heatingup", 400625, 3, 1), ("arcaneblast", 400573, 4, 2)):
             with self.subTest(name=name):
                 lua = client('locale = "enUS"')
                 lua.globals().name, lua.globals().spell, lua.globals().maxStacks = name, spell, max_stacks
@@ -369,7 +380,7 @@ class AddonTests(unittest.TestCase):
                     Command("pos " .. name .. " 40 -60")
                     Command("options")
                     local menu = ForeverFrostAlertOptions
-                    for _ = 1, steps do menu.next:Click() end
+                    menu.tabs[steps + 1]:Click()
                     menu.preview:Click()
                     assert(#timers == 1 and timers[1].seconds == 5 and not nativeContainer.shown[1])
                     local preview = frames[#frames]
@@ -642,10 +653,10 @@ class AddonTests(unittest.TestCase):
 
     def test_menu_uses_client_language_with_english_fallback(self):
         for locale, preview, reset, close, transparency in [
-            ("deDE", "Vorschau", "Zuruecksetzen", "Schliessen", "Transparenz: 10%"),
-            ("enUS", "Preview", "Reset", "Close", "Transparency: 10%"),
-            ("enGB", "Preview", "Reset", "Close", "Transparency: 10%"),
-            ("frFR", "Preview", "Reset", "Close", "Transparency: 10%"),
+            ("deDE", "Vorschau", "Zuruecksetzen", "Schliessen", "Transparenz aller Anzeigen: 10%"),
+            ("enUS", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
+            ("enGB", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
+            ("frFR", "Preview", "Reset", "Close", "Transparency of all displays: 10%"),
         ]:
             with self.subTest(locale=locale):
                 lua = client(f'locale = "{locale}"')

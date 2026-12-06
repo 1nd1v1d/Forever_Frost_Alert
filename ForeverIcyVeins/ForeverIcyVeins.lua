@@ -23,21 +23,25 @@ local STACK_ICONS = {
 -- Stack icon positions are relative to the wings' center.
 local DEFAULTS = {
     scale = 1, alpha = 0.9, x = 0, y = 0, blink = true, drain = false, gap = 145,
-    HeatingUpX = 0, HeatingUpY = 0, ArcaneBlastX = -76, ArcaneBlastY = 0,
+    HeatingUpX = 0, HeatingUpY = 0, ArcaneBlastX = -76, ArcaneBlastY = 0, HeatingUpScale = 1, ArcaneBlastScale = 1,
 }
 -- Native wings are restricted after setup, so spacing is an inline-art offset around this anchor.
 local BASE_GAP = 145
 -- Both procs last 15 s; the preview aura lasts 5 s.
 local DRAIN_SECONDS, PREVIEW_SECONDS = 15, 5
-local VERSION = "0.5.0"
+local VERSION = "0.5.1"
 local L = GetLocale() == "deDE" and {
     preview = "5 Sekunden Vorschau: %s; mit deinen Anzeige-Einstellungen.",
     spellHelp = "Bei abweichender Eisige-Finger-Buff-ID: /fiv spell ID; Standard wiederherstellen: /fiv spell auto",
-    names = { frost = "Eisige Finger", arcane = "Geschosssalve", heatingup = "Aufwaermen", arcaneblast = "Arkanschlag" },
-    element = "Position und Vorschau fuer:",
+    names = { frost = "Eisige Finger", arcane = "Geschosssalve", heatingup = "Aufwaermen", arcaneblast = "Arkanschlag",
+        wings = "Fluegel" },
+    info = { wings = "Eisige Finger (links 1, rechts 2 Aufladungen) und Geschosssalve.",
+        heatingup = "Symbol mit Stapeln und Restzeit. Position relativ zur Fluegelmitte.",
+        arcaneblast = "Symbol mit Stapeln und Restzeit. Position relativ zur Fluegelmitte." },
     status = "Version %s; Eisige Finger, Geschosssalve, Aufwaermen und Arkanschlag; Skalierung %.2f; Deckkraft %.2f; Position %.0f / %.0f; Blinken %s; Buff-ID %s.",
     combat = "Vorschau und Einstellungen sind ausserhalb des Kampfes verfuegbar.",
     position = "Position: /fiv pos [heatingup|arcaneblast] X Y (z.B. /fiv pos 0 -50)",
+    scaleHelp = "Groesse: /fiv scale [heatingup|arcaneblast] 0.5-2",
     gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID oder /fiv spell auto",
     saved = "Gespeichert. Mit /fiv test ansehen.",
@@ -45,7 +49,7 @@ local L = GetLocale() == "deDE" and {
     blink = "Blinken in den letzten 5 Sekunden",
     drain = "Symbol leert sich ueber die gesamte Laufzeit",
     drainHelp = "/fiv drain on oder /fiv drain off",
-    transparency = "Transparenz: %d%%",
+    transparency = "Transparenz aller Anzeigen: %d%%",
     scale = "Groesse: %d%%",
     x = "Horizontal: %d",
     y = "Vertikal: %d",
@@ -53,18 +57,22 @@ local L = GetLocale() == "deDE" and {
     previewButton = "Vorschau",
     resetButton = "Zuruecksetzen",
     close = "Schliessen",
-    menuHint = "Eisige Finger und Geschosssalve teilen eine Position. Wird sofort pro Charakter gespeichert; Aenderungen ausserhalb des Kampfes.",
+    menuHint = "Wird sofort pro Charakter gespeichert. Aenderungen nur ausserhalb des Kampfes.",
     enabled = "an",
     disabled = "aus",
     blinkHelp = "/fiv blink on oder /fiv blink off",
 } or {
     preview = "Showing a preview of %s for 5 seconds, using your display settings.",
     spellHelp = "Override the Fingers of Frost buff ID: /fiv spell ID; restore the default: /fiv spell auto",
-    names = { frost = "Fingers of Frost", arcane = "Missile Barrage", heatingup = "Heating Up", arcaneblast = "Arcane Blast" },
-    element = "Position and preview for:",
+    names = { frost = "Fingers of Frost", arcane = "Missile Barrage", heatingup = "Heating Up", arcaneblast = "Arcane Blast",
+        wings = "Wings" },
+    info = { wings = "Fingers of Frost (left 1, right 2 charges) and Missile Barrage.",
+        heatingup = "Icon with stacks and time left. Position is relative to the wings' center.",
+        arcaneblast = "Icon with stacks and time left. Position is relative to the wings' center." },
     status = "Version %s; Fingers of Frost, Missile Barrage, Heating Up and Arcane Blast; Scale %.2f; Opacity %.2f; Position %.0f / %.0f; Blinking %s; Buff ID %s.",
     combat = "Preview and settings are available outside combat.",
     position = "Position: /fiv pos [heatingup|arcaneblast] X Y (e.g. /fiv pos 0 -50)",
+    scaleHelp = "Size: /fiv scale [heatingup|arcaneblast] 0.5-2",
     gapHelp = "/fiv gap 0-600",
     spell = "/fiv spell ID or /fiv spell auto",
     saved = "Saved. Use /fiv test to preview.",
@@ -72,7 +80,7 @@ local L = GetLocale() == "deDE" and {
     blink = "Blink during the last 5 seconds",
     drain = "Icon drains over the whole duration",
     drainHelp = "/fiv drain on or /fiv drain off",
-    transparency = "Transparency: %d%%",
+    transparency = "Transparency of all displays: %d%%",
     scale = "Size: %d%%",
     x = "Horizontal: %d",
     y = "Vertical: %d",
@@ -80,18 +88,20 @@ local L = GetLocale() == "deDE" and {
     previewButton = "Preview",
     resetButton = "Reset",
     close = "Close",
-    menuHint = "Fingers of Frost and Missile Barrage share one position. Saved immediately per character; change settings outside combat.",
+    menuHint = "Saved immediately per character. Change settings outside combat.",
     enabled = "on",
     disabled = "off",
     blinkHelp = "/fiv blink on or /fiv blink off",
 }
--- Everything the menu and /fiv pos|test can address; both wing procs share the root position.
+-- Everything /fiv pos|scale|test can address; both wing procs share the root position and size.
 local ELEMENTS = {
-    { name = "frost", proc = PROCS.frost, x = "x", y = "y" },
-    { name = "arcane", proc = PROCS.arcane, x = "x", y = "y" },
-    { name = "heatingup", icon = STACK_ICONS[1], x = "HeatingUpX", y = "HeatingUpY" },
-    { name = "arcaneblast", icon = STACK_ICONS[2], x = "ArcaneBlastX", y = "ArcaneBlastY" },
+    { name = "frost", label = "wings", proc = PROCS.frost, x = "x", y = "y", scale = "scale" },
+    { name = "arcane", proc = PROCS.arcane, x = "x", y = "y", scale = "scale" },
+    { name = "heatingup", icon = STACK_ICONS[1], x = "HeatingUpX", y = "HeatingUpY", scale = "HeatingUpScale" },
+    { name = "arcaneblast", icon = STACK_ICONS[2], x = "ArcaneBlastX", y = "ArcaneBlastY", scale = "ArcaneBlastScale" },
 }
+-- The menu shows the shared wings once as one tab; the frost preview stands for both.
+local MENU_ELEMENTS = { ELEMENTS[1], ELEMENTS[3], ELEMENTS[4] }
 local SpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 local settings, root, container, options, appliedBlink
 local previews = {}
@@ -205,6 +215,7 @@ local function ApplySettings()
         if element.icon then
             element.icon.anchor:ClearAllPoints()
             element.icon.anchor:SetPoint("CENTER", root, "CENTER", settings[element.x], settings[element.y])
+            element.icon.anchor:SetSize(64 * settings[element.scale], 64 * settings[element.scale])
         end
     end
     if container and appliedBlink ~= tostring(settings.blink) .. tostring(settings.drain) .. settings.gap then
@@ -255,8 +266,8 @@ end
 -- Mirrors the native stack icon: spell icon, stack count rising to its maximum, seconds left.
 local function CreateIconPreview(slot)
     local preview = CreateFrame("Frame", nil, root)
-    preview:SetSize(64, 64)
-    preview:SetPoint("CENTER", slot.anchor, "CENTER")
+    preview:SetPoint("TOPLEFT", slot.anchor, "TOPLEFT")
+    preview:SetPoint("BOTTOMRIGHT", slot.anchor, "BOTTOMRIGHT")
     preview:EnableMouse(false)
     preview.bindings = {}
     local icon = preview:CreateTexture(nil, "ARTWORK")
@@ -316,7 +327,7 @@ local function OpenOptions()
     if not options then
         local panel = CreateFrame("Frame", "ForeverFrostAlertOptions", UIParent, "BasicFrameTemplateWithInset")
         options = panel
-        panel:SetSize(440, 560)
+        panel:SetSize(440, 520)
         panel:SetPoint("CENTER", UIParent, "CENTER")
         panel:SetFrameStrata("DIALOG")
         panel:SetClampedToScreen(true)
@@ -329,7 +340,8 @@ local function OpenOptions()
         table.insert(UISpecialFrames, "ForeverFrostAlertOptions")
 
         panel.element = 1
-        local function Selected() return ELEMENTS[panel.element] end
+        local function Selected() return MENU_ELEMENTS[panel.element] end
+        local function IsWings() return Selected().proc ~= nil end
 
         local function Change(key, value)
             if type(key) == "function" then key = key() end
@@ -343,28 +355,22 @@ local function OpenOptions()
             panel.Refresh()
         end
 
-        panel.blink = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-        panel.blink:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -38)
-        local caption = panel.blink:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        caption:SetPoint("LEFT", panel.blink, "RIGHT", 4, 0)
-        caption:SetText(L.blink)
-        panel.blink:SetScript("OnClick", function(self)
-            Change("blink", self:GetChecked() == true)
-        end)
+        local function Check(label, key, y)
+            local check = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+            check:SetPoint("TOPLEFT", panel, "TOPLEFT", 30, y)
+            local caption = check:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+            caption:SetPoint("LEFT", check, "RIGHT", 4, 0)
+            caption:SetText(label)
+            check:SetScript("OnClick", function(self)
+                Change(key, self:GetChecked() == true)
+            end)
+            return check
+        end
 
-        panel.drain = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-        panel.drain:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -62)
-        local drainCaption = panel.drain:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        drainCaption:SetPoint("LEFT", panel.drain, "RIGHT", 4, 0)
-        drainCaption:SetText(L.drain)
-        panel.drain:SetScript("OnClick", function(self)
-            Change("drain", self:GetChecked() == true)
-        end)
-
-        local function Slider(key, label, minimum, maximum, step, y, fromSetting, toSetting)
+        local function Slider(key, label, minimum, maximum, step, y, fromSetting, toSetting, visible)
             local slider = CreateFrame("Slider", nil, panel)
             slider:SetSize(360, 18)
-            slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 35, y)
+            slider:SetPoint("TOPLEFT", panel, "TOPLEFT", 40, y)
             slider:SetOrientation("HORIZONTAL")
             slider:EnableMouse(true)
             local track = slider:CreateTexture(nil, "BACKGROUND")
@@ -384,50 +390,59 @@ local function OpenOptions()
                 value = math.floor(value / step + 0.5) * step
                 Change(key, toSetting(value))
             end)
-            return { slider = slider, text = text, label = label, value = fromSetting }
+            return { slider = slider, text = text, label = label, value = fromSetting, visible = visible }
         end
         local function Identity(value) return value end
+        -- Transparency applies to everything; the rest follows the tab picked below it.
         panel.controls = {
-            Slider("alpha", L.transparency, 0, 100, 1, -125,
+            Slider("alpha", L.transparency, 0, 100, 1, -62,
                 function() return (1 - settings.alpha) * 100 end, function(value) return 1 - value / 100 end),
-            Slider("scale", L.scale, 50, 200, 5, -185,
-                function() return settings.scale * 100 end, function(value) return value / 100 end),
-            Slider("gap", L.gap, 0, 600, 5, -245, function() return settings.gap end, Identity),
-            -- These two follow the element picked below.
-            Slider(function() return Selected().x end, L.x, -1500, 1500, 5, -385,
+            Slider(function() return Selected().scale end, L.scale, 50, 200, 5, -180,
+                function() return settings[Selected().scale] * 100 end, function(value) return value / 100 end),
+            Slider("gap", L.gap, 0, 600, 5, -345, function() return settings.gap end, Identity, IsWings),
+            Slider(function() return Selected().x end, L.x, -1500, 1500, 5, -235,
                 function() return settings[Selected().x] end, Identity),
-            Slider(function() return Selected().y end, L.y, -1000, 1000, 5, -445,
+            Slider(function() return Selected().y end, L.y, -1000, 1000, 5, -290,
                 function() return settings[Selected().y] end, Identity),
         }
 
-        local elementCaption = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        elementCaption:SetPoint("TOP", panel, "TOP", 0, -290)
-        elementCaption:SetText(L.element)
-        local elementName = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        elementName:SetPoint("TOP", panel, "TOP", 0, -314)
-        local function Arrow(label, x, delta)
-            local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            button:SetSize(32, 24)
-            button:SetPoint("TOP", panel, "TOP", x, -308)
-            button:SetText(label)
-            button:SetScript("OnClick", function()
-                panel.element = (panel.element - 1 + delta) % #ELEMENTS + 1
+        -- One tab per display; the selected one is disabled, as Blizzard's own tabs are.
+        panel.tabs = {}
+        for index, element in ipairs(MENU_ELEMENTS) do
+            local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+            tab:SetSize(128, 24)
+            tab:SetPoint("TOPLEFT", panel, "TOPLEFT", 20 + (index - 1) * 136, -98)
+            tab:SetText(L.names[element.label or element.name])
+            tab:SetScript("OnClick", function()
+                panel.element = index
                 panel.Refresh()
             end)
-            return button
+            panel.tabs[index] = tab
         end
-        panel.previous = Arrow("<", -120, -1)
-        panel.next = Arrow(">", 120, 1)
+        local info = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        info:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -132)
+        info:SetSize(400, 24)
+
+        panel.blink = Check(L.blink, "blink", -375)
+        panel.drain = Check(L.drain, "drain", -400)
 
         panel.Refresh = function()
             panel.syncing = true
-            elementName:SetText(L.names[Selected().name])
+            for index, tab in ipairs(panel.tabs) do
+                tab:SetEnabled(index ~= panel.element)
+            end
+            info:SetText(L.info[Selected().label or Selected().name])
             panel.blink:SetChecked(settings.blink)
             panel.drain:SetChecked(settings.drain)
+            panel.blink:SetShown(IsWings())
+            panel.drain:SetShown(IsWings())
             for _, control in ipairs(panel.controls) do
                 local value = math.floor(control.value() + 0.5)
                 control.slider:SetValue(value)
                 control.text:SetText(string.format(control.label, value))
+                local shown = not control.visible or control.visible()
+                control.slider:SetShown(shown)
+                control.text:SetShown(shown)
             end
             panel.syncing = false
         end
@@ -464,7 +479,7 @@ local function OpenOptions()
 end
 
 local function Help()
-    Say("/fiv options | test [arcane|heatingup|arcaneblast] | blink on/off | drain on/off | scale 0.5-2 | alpha 0-1 | pos [heatingup|arcaneblast] X Y | gap 0-600 | reset | status")
+    Say("/fiv options | test [arcane|heatingup|arcaneblast] | blink on/off | drain on/off | scale [heatingup|arcaneblast] 0.5-2 | alpha 0-1 | pos [heatingup|arcaneblast] X Y | gap 0-600 | reset | status")
     Say(L.spellHelp)
 end
 
@@ -517,17 +532,22 @@ local function Command(message)
             return
         end
         settings.drain = arguments == "on"
-    elseif command == "scale" or command == "alpha" then
-        local minimum, maximum = 0.5, 2
-        if command == "alpha" then
-            minimum, maximum = 0, 1
+    elseif command == "scale" then
+        local name, value = arguments:match("^(%a*)%s*(%S+)$")
+        local element = name and FindElement(name)
+        value = Number(value, nil, 0.5, 2)
+        if not element or not value then
+            Say(L.scaleHelp)
+            return
         end
-        local value = Number(arguments, nil, minimum, maximum)
+        settings[element.scale] = value
+    elseif command == "alpha" then
+        local value = Number(arguments, nil, 0, 1)
         if not value then
             Help()
             return
         end
-        settings[command] = value
+        settings.alpha = value
     elseif command == "pos" then
         local name, x, y = arguments:match("^(%a*)%s*(%S+)%s+(%S+)$")
         local element = name and FindElement(name)
@@ -587,6 +607,7 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
     for _, element in ipairs(ELEMENTS) do
         settings[element.x] = Number(settings[element.x], DEFAULTS[element.x], -1500, 1500)
         settings[element.y] = Number(settings[element.y], DEFAULTS[element.y], -1000, 1000)
+        settings[element.scale] = Number(settings[element.scale], DEFAULTS[element.scale], 0.5, 2)
     end
     settings.gap = Number(settings.gap, DEFAULTS.gap, 0, 600)
     -- Replaced by per-icon positions before release.
@@ -649,8 +670,9 @@ events:SetScript("OnEvent", function(self, event, loadedAddon)
         native:AddAuraSlot(slot.key, slot.filter, {
             candidateFilters = slot.candidateFilters,
             initializeFrame = function(button)
-                button:SetSize(64, 64)
-                button:SetPoint("CENTER", slot.anchor, "CENTER")
+                -- Size follows the plain anchor frame, so resizing never touches the protected button.
+                button:SetPoint("TOPLEFT", slot.anchor, "TOPLEFT")
+                button:SetPoint("BOTTOMRIGHT", slot.anchor, "BOTTOMRIGHT")
                 button:EnableMouse(false)
                 local icon = button:CreateTexture(nil, "ARTWORK")
                 icon:SetAllPoints(button)
